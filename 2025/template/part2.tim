@@ -1,3 +1,5 @@
+module main
+
 // read the input file into the buffer
 list[char] buffer
 read_file("2025/01/input_files/input", buffer)
