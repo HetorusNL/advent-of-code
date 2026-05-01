@@ -13,7 +13,7 @@ for u64 index = 0; index < buffer_size; index++:
     print(buffer.get(index))
 
 bool is_int(char c):
-    return (bool)(c >= '0' && c <= '9')
+    return c >= '0' && c <= '9'
 
 u64 get_int(char c):
     return (u64)(c - '0')

@@ -143,7 +143,7 @@ while !solved.get(you_id):
     // loop through all devices
     for u64 index = 0; index < num_devices; index++:
         // check that this device is not yet solved and can be solved (has connections)
-        if !solved.get(index) && (bool)(num_connections.get(index) > 0):
+        if !solved.get(index) && num_connections.get(index) > 0:
             // loop through the connections from this device
             u64 start_index = connection_offset.get(index)
             u64 paths = 0  // already store the solved paths, in case this is solved

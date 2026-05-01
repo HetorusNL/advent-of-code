@@ -108,7 +108,7 @@ for u64 index = 0; index < min.size(); index++:
             u64 constructed_value_min = construct(decimals, min_decimals, value_part, min_value, max_value)
             u64 constructed_value_max = construct(decimals, max_decimals, value_part, min_value, max_value)
             
-            if constructed_value_min == constructed_value_max && constructed_value_min:
+            if constructed_value_min == constructed_value_max && (bool)constructed_value_min:
                 // both are the same, and not 0, add only a single
                 add_single_result(single_results, constructed_value_min)
             else:

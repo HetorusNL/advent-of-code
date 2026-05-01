@@ -176,7 +176,7 @@ for u64 index = 0; index < num_points; index++:
         // add to the sorted horizontal list
         u64 y = line_ystart.get(index)
         bool added = false
-        for u64 subindex = 0; !added && (bool)(subindex < horizontal_indexes.size()); subindex++:
+        for u64 subindex = 0; !added && subindex < horizontal_indexes.size(); subindex++:
             if y < line_ystart.get(horizontal_indexes.get(subindex)):
                 added = true
                 horizontal_indexes.insert(subindex, index)
@@ -186,7 +186,7 @@ for u64 index = 0; index < num_points; index++:
         // add to the sorted vertical list
         u64 x = line_xstart.get(index)
         bool added = false
-        for u64 subindex = 0; !added && (bool)(subindex < vertical_indexes.size()); subindex++:
+        for u64 subindex = 0; !added && subindex < vertical_indexes.size(); subindex++:
             if x < line_xstart.get(vertical_indexes.get(subindex)):
                 added = true
                 vertical_indexes.insert(subindex, index)
@@ -290,7 +290,7 @@ bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, lis
                 return !inside
 
         // check if we're on the line, but outside
-        if (bool)(line_min <= current_pos) && !inside:
+        if line_min <= current_pos && !inside:
             return true
 
     return false
