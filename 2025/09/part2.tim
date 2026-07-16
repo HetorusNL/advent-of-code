@@ -11,11 +11,11 @@ println("stuff in the input file (size: {buffer_size})")
 for u64 index = 0; index < buffer_size; index++:
     print(buffer.get(index))
 
-// TODO: enum maybe?
-u8 HORIZONTAL = 1
-u8 VERTICAL = 2
-u8 UP = 3
-u8 DOWN = 4
+enum direction:
+    HORIZONTAL
+    VERTICAL
+    UP
+    DOWN
 
 u64 get_int(char c):
     return (u64)(c - '0')
@@ -117,8 +117,8 @@ list[u64] line_xstart
 list[u64] line_xend
 list[u64] line_ystart
 list[u64] line_yend
-list[u8] line_direction  // HORIZONTAL / VERTICAL
-list[u8] line_value  // value going UP / DOWN
+list[direction] line_direction  // HORIZONTAL / VERTICAL
+list[direction] line_value  // value going UP / DOWN
 for u64 index = 0; index < num_points; index++:
     // extract the line segment
     u64 x1 = px.get(index)
@@ -138,18 +138,18 @@ for u64 index = 0; index < num_points; index++:
 
     // set the line_direction
     if x1 == x2:  // -> changes in y
-        line_direction.add(VERTICAL)
+        line_direction.add(direction.VERTICAL)
     else if y1 == y2:  // -> changes in x
-        line_direction.add(HORIZONTAL)
+        line_direction.add(direction.HORIZONTAL)
     else:
         while true:
             println("invalid input!")
 
     // set the line_value
     if x1 < x2 || y1 < y2:
-        line_value.add(UP)
+        line_value.add(direction.UP)
     else:
-        line_value.add(DOWN)
+        line_value.add(direction.DOWN)
 
 // print the constructed line segments
 print("sizes: line_xstart: {line_xstart.size()} line_xend: {line_xend.size()}")
@@ -158,21 +158,15 @@ println(" line_direction: {line_direction.size()} line_value: {line_value.size()
 for u64 index = 0; index < num_points; index++:
     print("from: [{line_xstart.get(index)}, {line_ystart.get(index)}]")
     print(" to: [{line_xend.get(index)}, {line_yend.get(index)}]")
-    if line_direction.get(index) == HORIZONTAL:
-        print(" horizontal")
-    else:
-        print(" vertical")
-    print(" going")
-    if line_value.get(index) == UP:
-        println(" up")
-    else:
-        println(" down")
+    direction dir = line_direction.get(index)
+    direction val = line_value.get(index)
+    println(" {dir.to_string()} going {val.to_string()}")
 
 // create a list of horizontal/vertical lines in increasing value with index pointers to the list above
 list[u64] horizontal_indexes
 list[u64] vertical_indexes
 for u64 index = 0; index < num_points; index++:
-    if line_direction.get(index) == HORIZONTAL:
+    if line_direction.get(index) == direction.HORIZONTAL:
         // add to the sorted horizontal list
         u64 y = line_ystart.get(index)
         bool added = false
@@ -203,7 +197,7 @@ for u64 subindex = 0; subindex < vertical_indexes.size(); subindex++:
     print("i={index} line at x={line_xstart.get(index)},")
     println(" between [{line_ystart.get(index)}, {line_yend.get(index)}]")
 
-bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, list[u64] line_intersect_end, list[u64] indexes, list[u8] line_value, u64 line, u64 ray_min, u64 ray_max, u64 line_min, u64 line_max):
+bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, list[u64] line_intersect_end, list[u64] indexes, list[direction] line_value, u64 line, u64 ray_min, u64 ray_max, u64 line_min, u64 line_max):
     // build a list of intersecting lines
     list[u64] intersecting_line
     for u64 subindex = 0; subindex < indexes.size(); subindex++:
@@ -222,7 +216,7 @@ bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, lis
         u64 start = line_intersect_start.get(index)
         u64 end = line_intersect_end.get(index)
         u64 line_start = line_start_list.get(index)
-        u8 current_value = line_value.get(index)
+        direction current_value = line_value.get(index)
 
         // create a toggle event
         if start < line && line < end:
@@ -237,7 +231,7 @@ bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, lis
                 // then we enter at this point and don't leave
                 subindex++  // consume the next point
                 u64 next_index = intersecting_line.get(subindex)
-                u8 next_value = line_value.get(next_index)
+                direction next_value = line_value.get(next_index)
                 u64 next_line = line_start_list.get(next_index)
                 if current_value == next_value:
                     // create entry event
@@ -257,7 +251,7 @@ bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, lis
                 // then we're still inside at this point and leave at the next
                 subindex++  // consume the next point
                 u64 next_index = intersecting_line.get(subindex)
-                u8 next_value = line_value.get(next_index)
+                direction next_value = line_value.get(next_index)
                 u64 next_line = line_start_list.get(next_index)
                 if current_value == next_value:
                     // create exit event
