@@ -6,3 +6,6 @@ profiler.prof
 
 # ignore the TAPL compiler subfolder :)
 tapl-lang/
+
+# ignore the build folder
+build/
