@@ -24,9 +24,9 @@ For now, the following should be performed to compile and run these years:
 git clone git@github.com:HetorusNL/tapl-lang.git
 
 # run the days like follows
-uv run -m tapl-lang.src.compilers.compyler [year]/[day]/part[x].tim
+uv run --project tapl-lang tapl-compyler [year]/[day]/part[x].tim
 # e.g.
-uv run -m tapl-lang.src.compilers.compyler 2025/01/part1.tim
+uv run --project tapl-lang tapl-compyler 2025/01/part1.tim
 
 # or run all days of 2025 (with verifying the outputs) as follows
 uv run run_all.py
