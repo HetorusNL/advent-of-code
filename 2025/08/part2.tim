@@ -29,10 +29,10 @@ u64 squared_euclidean_distance(u64 x1, u64 y1, u64 z1, u64 x2, u64 y2, u64 z2):
     return x_squared + y_squared + z_squared
 
 // store the list of points, and keep the circuit id if it's connected to a circuit (-1 is not)
-list[u64] px
-list[u64] py
-list[u64] pz
-list[s64] circuit
+list[u64] px_list
+list[u64] py_list
+list[u64] pz_list
+list[s64] circuit_list
 
 // parse the input into the lists above
 u64 index = 0
@@ -47,7 +47,7 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    px.add(value)
+    px_list.add(value)
     index++
 
     // next match the y coordinate
@@ -58,7 +58,7 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    py.add(value)
+    py_list.add(value)
     index++
 
     // end with the z coordinate
@@ -69,9 +69,23 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    pz.add(value)
-    circuit.add(-1)
+    pz_list.add(value)
+    circuit_list.add(-1)
     index++
+
+// convert to an array for faster access
+array[u64] px = array(px_list.size())
+array[u64] py = array(py_list.size())
+array[u64] pz = array(pz_list.size())
+array[s64] circuit = array(circuit_list.size())
+for u64 index = 0; index < px.size(); index++:
+    px.set(index, px_list.get(index))
+for u64 index = 0; index < py.size(); index++:
+    py.set(index, py_list.get(index))
+for u64 index = 0; index < pz.size(); index++:
+    pz.set(index, pz_list.get(index))
+for u64 index = 0; index < circuit.size(); index++:
+    circuit.set(index, circuit_list.get(index))
 
 // print the input
 u64 num_points = px.size()

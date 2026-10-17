@@ -29,8 +29,8 @@ u64 get_area(u64 x1, u64 y1, u64 x2, u64 y2):
     return (u64)((dx+1) * (dy+1))
 
 // store the list of points
-list[u64] px
-list[u64] py
+list[u64] px_list
+list[u64] py_list
 
 // parse the input into the lists above
 u64 index = 0
@@ -45,7 +45,7 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    px.add(value)
+    px_list.add(value)
     index++
 
     // next match the y coordinate
@@ -56,11 +56,19 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    py.add(value)
+    py_list.add(value)
     index++
 
+// convert to an array for faster access
+u64 num_points = px_list.size()
+array[u64] px = array(num_points)
+array[u64] py = array(num_points)
+for u64 index = 0; index < num_points; index++:
+    px.set(index, px_list.get(index))
+for u64 index = 0; index < num_points; index++:
+    py.set(index, py_list.get(index))
+
 // print the input
-u64 num_points = px.size()
 println("size x: {px.size()}, size y: {py.size()}")
 for u64 index = 0; index < num_points; index++:
     println("{px.get(index)},{py.get(index)}")

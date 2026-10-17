@@ -45,8 +45,8 @@ u64 get_area(u64 x1, u64 y1, u64 x2, u64 y2):
     return (u64)((dx+1) * (dy+1))
 
 // store the list of points
-list[u64] px
-list[u64] py
+list[u64] px_list
+list[u64] py_list
 
 // parse the input into the lists above
 u64 index = 0
@@ -61,7 +61,7 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    px.add(value)
+    px_list.add(value)
     index++
 
     // next match the y coordinate
@@ -72,18 +72,26 @@ while index < buffer_size:  // TODO: make invalid list operations crash
         value += get_int(c)
         index++
         c = buffer.get(index)
-    py.add(value)
+    py_list.add(value)
     index++
 
+// convert to an array for faster access
+u64 num_points = px_list.size()
+array[u64] px = array(num_points + 1)
+array[u64] py = array(num_points + 1)
+for u64 index = 0; index < num_points; index++:
+    px.set(index, px_list.get(index))
+for u64 index = 0; index < num_points; index++:
+    py.set(index, py_list.get(index))
+
 // print the input
-u64 num_points = px.size()
 println("size x: {px.size()}, size y: {py.size()}")
 for u64 index = 0; index < num_points; index++:
     println("{px.get(index)},{py.get(index)}")
 
 // because the list loops around, we sneakly add the first item to the back
-px.add(px.get(0))
-py.add(py.get(0))
+px.set(num_points, px.get(0))
+py.set(num_points, py.get(0))
 
 // for this problem we use a ray casting algorithm, and see if the whole rectangle is inside the polygon
 
@@ -112,11 +120,12 @@ u64 ray_ymin = ymin - 1
 u64 ray_ymax = ymax + 1
 println("y: [{ymin}, {ymax}], ray casting y: [{ray_ymin}, {ray_ymax}]")
 
-// create a list of all edges of the polygon
-list[u64] line_xstart
-list[u64] line_xend
-list[u64] line_ystart
-list[u64] line_yend
+// create an array of all edges of the polygon
+array[u64] line_xstart = array(num_points)
+array[u64] line_xend = array(num_points)
+array[u64] line_ystart = array(num_points)
+array[u64] line_yend = array(num_points)
+// TODO: arrays of enum values don't work
 list[direction] line_direction  // HORIZONTAL / VERTICAL
 list[direction] line_value  // value going UP / DOWN
 for u64 index = 0; index < num_points; index++:
@@ -128,13 +137,13 @@ for u64 index = 0; index < num_points; index++:
     
     // set the start and end (always in increasing value for ease of use)
     u64 xmin = get_min(x1, x2)
-    line_xstart.add(xmin)
+    line_xstart.set(index, xmin)
     u64 xmax = get_max(x1, x2)
-    line_xend.add(xmax)
+    line_xend.set(index, xmax)
     u64 ymin = get_min(y1, y2)
-    line_ystart.add(ymin)
+    line_ystart.set(index, ymin)
     u64 ymax = get_max(y1, y2)
-    line_yend.add(ymax)
+    line_yend.set(index, ymax)
 
     // set the line_direction
     if x1 == x2:  // -> changes in y
@@ -162,7 +171,7 @@ for u64 index = 0; index < num_points; index++:
     direction val = line_value.get(index)
     println(" {dir.to_string()} going {val.to_string()}")
 
-// create a list of horizontal/vertical lines in increasing value with index pointers to the list above
+// create an array of horizontal/vertical lines in increasing value with index pointers to the arrays above
 list[u64] horizontal_indexes
 list[u64] vertical_indexes
 for u64 index = 0; index < num_points; index++:
@@ -197,7 +206,7 @@ for u64 subindex = 0; subindex < vertical_indexes.size(); subindex++:
     print("i={index} line at x={line_xstart.get(index)},")
     println(" between [{line_ystart.get(index)}, {line_yend.get(index)}]")
 
-bool process_line(list[u64] line_start_list, list[u64] line_intersect_start, list[u64] line_intersect_end, list[u64] indexes, list[direction] line_value, u64 line, u64 ray_min, u64 ray_max, u64 line_min, u64 line_max):
+bool process_line(array[u64] line_start_list, array[u64] line_intersect_start, array[u64] line_intersect_end, list[u64] indexes, list[direction] line_value, u64 line, u64 ray_min, u64 ray_max, u64 line_min, u64 line_max):
     // build a list of intersecting lines
     list[u64] intersecting_line
     for u64 subindex = 0; subindex < indexes.size(); subindex++:

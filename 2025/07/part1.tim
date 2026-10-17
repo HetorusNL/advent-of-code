@@ -12,18 +12,20 @@ println("stuff in the input file (size: {buffer_size})")
 //    print(buffer.get(index))
 
 // count the rows and columns, and create a list of values without newline
-u8 rows = 0
-u8 cols = 0
+u64 rows = 0
+u64 cols = 0
 bool run = true
 for u64 index = 0; run; index++:
     if buffer.get(index) == '\n':
         run = false
-        cols = (u8)(index)
-        rows = (u8)(buffer_size / (index+1))
-list[char] manifold
-for u8 row = 0; row < rows; row++:
-    for u8 col = 0; col < cols; col++:
-        manifold.add(buffer.get(row*(cols+1)+col))
+        cols = index
+        rows = buffer_size / (index+1)
+array[char] manifold = array(rows * cols)  // use an array for faster access
+for u64 row = 0; row < rows; row++:
+    for u64 col = 0; col < cols; col++:
+        u64 index = row * cols + col
+        u64 buffer_index = index + row  // include the newline in the buffer index
+        manifold.set(index, buffer.get(buffer_index))
 println("rows: {rows}, cols: {cols}")
 
 // print the input
@@ -34,8 +36,8 @@ println("rows: {rows}, cols: {cols}")
 
 // process the tachyon manifold row for row, and calculate the number of beam splits
 u32 beam_splits = 0
-for u8 row = 0; row < rows - 1; row++:
-    for u8 col = 0; col < cols; col++:
+for u64 row = 0; row < rows - 1; row++:
+    for u64 col = 0; col < cols; col++:
         char current = manifold.get(row*cols + col)
         char below = manifold.get(row*(cols)+cols + col)
 
@@ -58,8 +60,8 @@ for u8 row = 0; row < rows - 1; row++:
 
 // print the resulting tachyon manifold
 println("processed tachyon manifold")
-for u8 row = 0; row < rows; row++:
-    for u8 col = 0; col < cols; col++:
+for u64 row = 0; row < rows; row++:
+    for u64 col = 0; col < cols; col++:
         char c = manifold.get(row*cols + col)
         //print(c)
     //println("")

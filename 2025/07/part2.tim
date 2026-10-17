@@ -22,18 +22,19 @@ for u64 index = 0; run; index++:
         run = false
         cols = (u64)index
         rows = buffer_size / (index+1)
-list[s64] manifold
+array[s64] manifold = array(rows * cols)  // use an array for faster access
 for u64 row = 0; row < rows; row++:
     for u64 col = 0; col < cols; col++:
-        u64 index = (row*(cols+1)+col)
-        char c = buffer.get(index)
+        u64 index = row * cols + col
+        u64 buffer_index = index + row  // include the newline in the buffer index
+        char c = buffer.get(buffer_index)
         // replace the values with the constants, or zero when there is nothing
         if c == 'S':
-            manifold.add(START)
+            manifold.set(index, START)
         else if c == '^':
-            manifold.add(SPLITTER)
+            manifold.set(index, SPLITTER)
         else:
-            manifold.add(0)
+            manifold.set(index, 0)
 println("rows: {rows}, cols: {cols}")
 
 // print the input
