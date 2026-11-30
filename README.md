@@ -13,6 +13,7 @@
 - 2023 [completed]
 - 2024 [completed]
 - 2025 - TAPL [completed]
+- 2026 - TAPL [ongoing]
 
 ## TAPL Editions
 
