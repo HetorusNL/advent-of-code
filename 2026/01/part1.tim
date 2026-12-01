@@ -1,0 +1,79 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+// read_file("2026/01/input_files/test1", buffer)
+read_file("2026/01/input_files/input", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+// convert the buffer into a list of integers
+list[s64] numbers
+s64 current_value = 0
+for u64 index = 0; index < buffer.size(); index++:
+    char current_char = buffer.get(index)
+    if current_char == '\n':
+        numbers.add(current_value)
+        current_value = 0
+    else:
+        current_value = current_value * 10 + (s64)(current_char - '0')
+
+// check that we have the numbers read correctly
+for u64 index = 0; index < numbers.size(); index++:
+    println("numbers[{index}] = {numbers.get(index)}")
+
+// get the maximum value in the list
+s64 max_value = numbers.get(0)
+for u64 index = 1; index < numbers.size(); index++:
+    s64 value = numbers.get(index)
+    if value > max_value:
+        max_value = value
+println("{max_value=}")
+
+// create an array with max_value entries
+list[u64] number_count
+for u64 index = 0; index < (u64)(max_value + 1); index++:
+    number_count.add(0)
+
+// count the number of occurrences of each number
+for u64 index = 0; index < numbers.size(); index++:
+    u64 value = (u64)(numbers.get(index))
+    number_count.set(value, number_count.get(value) + 1)
+
+for u64 index = 0; index < number_count.size(); index++:
+    println("number_count[{index}] = {number_count.get(index)}")
+
+// get the higest 3 values from the list
+list[s64] highest_values
+list[s64] highest_values_index
+while highest_values.size() < 3:
+    println("{highest_values.size()=}")
+    // get the higest number
+    s64 highest_value = 0
+    for u64 index = 0; index < number_count.size(); index++:
+        s64 value = (s64)(number_count.get(index))
+        // ignore the current highest values
+        for u64 i = 0; i < highest_values.size(); i++:
+            if value == highest_values.get(i):
+                value = 0
+        if value > highest_value:
+            highest_value = value
+    highest_values.add(highest_value)
+    
+    // add the highest value index to the list
+    for u64 index = 0; index < number_count.size(); index++:
+        s64 value = (s64)(number_count.get(index))
+        if value == highest_value:
+            println("adding {index}")
+            highest_values_index.add(index)
+
+// multiply the 3 most common values together
+s64 result = 1
+for u64 index = 0; index < 3; index++:
+    s64 value = highest_values_index.get(index)
+    result = result * value
+
+println("[solution] the three most common IDs multiplied together: {result}")

@@ -9,7 +9,10 @@ class AoCRunner:
         self.index: int = 0
         self.solutions: list[str] = []
         self.correct_solutions: dict[str, list[str]] = {
-            "2026": [],
+            "2026": [
+                "Day 01 Part 1: [solution] the three most common IDs multiplied together: 392977760",
+                "Day 01 Part 2: [solution] the three least common IDs multiplied together: 93999312",
+            ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",
                 "Day 01 Part 2: [solution] the number of rotations that end in zero are: 6305",
@@ -72,6 +75,8 @@ class AoCRunner:
 
     def run(self):
         for year in ["2026", "2025"]:
+            # correct solutions are indexed per year
+            self.index = 0
             # Find all day folders in the year directory
             year_path = Path(year)
             day_folders = sorted([d for d in year_path.iterdir() if d.is_dir() and d.name.isdigit()])

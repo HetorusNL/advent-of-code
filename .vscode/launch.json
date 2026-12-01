@@ -30,7 +30,7 @@
       "name": "TAPL Compiler: Debug C Program",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/tapl/build/compyler/main",
+      "program": "${workspaceFolder}/build/compyler/main",
       "args": [],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",
