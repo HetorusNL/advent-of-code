@@ -1,0 +1,53 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+// read_file("2026/02/input_files/test1.1", buffer)
+// read_file("2026/02/input_files/test1.2", buffer)
+// read_file("2026/02/input_files/test1.3", buffer)
+read_file("2026/02/input_files/input", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+list[char] waypoints
+waypoints.add('r')
+waypoints.add('o')
+waypoints.add('y')
+waypoints.add('g')
+waypoints.add('b')
+waypoints.add('v')
+
+s8 get_waypoint(list[char] waypoints, char c):
+    for u64 index = 0; index < waypoints.size(); index++:
+        if c == waypoints.get(index):
+            return (s8)index
+    // for illegal waypoints, return -1
+    return -1
+
+u64 get_distance(list[char] waypoints, char from_char, char to_char):
+    // same point, means move to the next waypoint of given char
+    if from_char == to_char:
+        return (u64)waypoints.size()
+
+    // otherwise, get the distance modulo amount of waypoints
+    s8 from = get_waypoint(waypoints, from_char)
+    s8 to = get_waypoint(waypoints, to_char)
+    s8 distance = to - from
+    if distance < 0:
+        distance += (s8)waypoints.size()
+    return (u64)distance
+
+char pos = 'r'
+u64 distance = 0
+for u64 index = 0; index < buffer.size(); index++:
+    // ignore illegal characters
+    char next_pos = buffer.get(index)
+    if get_waypoint(waypoints, next_pos) < 0:
+        continue
+    distance += get_distance(waypoints, pos, next_pos)
+    pos = next_pos
+
+println("[solution] distance traveled by the robot with the program: {distance}")

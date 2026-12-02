@@ -12,6 +12,8 @@ class AoCRunner:
             "2026": [
                 "Day 01 Part 1: [solution] the three most common IDs multiplied together: 392977760",
                 "Day 01 Part 2: [solution] the three least common IDs multiplied together: 93999312",
+                "Day 02 Part 1: [solution] distance traveled by the robot with the program: 3529",
+                "Day 02 Part 2: [solution] distance traveled by the robot with the rearranged program: 5815",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

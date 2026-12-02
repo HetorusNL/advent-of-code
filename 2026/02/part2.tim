@@ -1,0 +1,83 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+// read_file("2026/02/input_files/test2.1", buffer)
+// read_file("2026/02/input_files/test2.2", buffer)
+// read_file("2026/02/input_files/test2.3", buffer)
+// read_file("2026/02/input_files/test2.4", buffer)
+read_file("2026/02/input_files/input", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+list[char] waypoints
+waypoints.add('r')
+waypoints.add('o')
+waypoints.add('y')
+waypoints.add('g')
+waypoints.add('b')
+waypoints.add('v')
+
+// construct a new program based on the longest distance
+u64 count_char(list[char] waypoints, list[char] data, char c):
+    u64 count = 0
+    for u64 index = 0; index < data.size(); index++:
+        if data.get(index) == c:
+            count++
+    return count
+
+list[char] program
+void add_num_chars(list[char] data, char c, u64 count):
+    for u64 i = 0; i < count; i++:
+        data.add(c)
+
+void process_char(list[char] waypoints, list[char] buffer, list[char] program, char c):
+    u64 num_char = count_char(waypoints, buffer, c)
+    add_num_chars(program, c, num_char)
+
+process_char(waypoints, buffer, program, 'r')
+process_char(waypoints, buffer, program, 'v')
+process_char(waypoints, buffer, program, 'b')
+process_char(waypoints, buffer, program, 'g')
+process_char(waypoints, buffer, program, 'y')
+process_char(waypoints, buffer, program, 'o')
+
+for u64 index = 0; index < program.size(); index++:
+    print(program.get(index))
+println("")
+
+// normal parsing program (with buffer substituted for program)
+s8 get_waypoint(list[char] waypoints, char c):
+    for u64 index = 0; index < waypoints.size(); index++:
+        if c == waypoints.get(index):
+            return (s8)index
+    // for illegal waypoints, return -1
+    return -1
+
+u64 get_distance(list[char] waypoints, char from_char, char to_char):
+    // same point, means move to the next waypoint of given char
+    if from_char == to_char:
+        return (u64)waypoints.size()
+
+    // otherwise, get the distance modulo amount of waypoints
+    s8 from = get_waypoint(waypoints, from_char)
+    s8 to = get_waypoint(waypoints, to_char)
+    s8 distance = to - from
+    if distance < 0:
+        distance += (s8)waypoints.size()
+    return (u64)distance
+
+char pos = 'r'
+u64 distance = 0
+for u64 index = 0; index < program.size(); index++:
+    // ignore illegal characters
+    char next_pos = program.get(index)
+    if get_waypoint(waypoints, next_pos) < 0:
+        continue
+    distance += get_distance(waypoints, pos, next_pos)
+    pos = next_pos
+
+println("[solution] distance traveled by the robot with the rearranged program: {distance}")
