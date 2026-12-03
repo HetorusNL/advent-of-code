@@ -14,6 +14,8 @@ class AoCRunner:
                 "Day 01 Part 2: [solution] the three least common IDs multiplied together: 93999312",
                 "Day 02 Part 1: [solution] distance traveled by the robot with the program: 3529",
                 "Day 02 Part 2: [solution] distance traveled by the robot with the rearranged program: 5815",
+                "Day 03 Part 1: [solution] the map contains this amount of squares: 345",
+                "Day 03 Part 2: [solution] the map contains this amount of (also rotated) squares: 1525",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

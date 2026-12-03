@@ -1,0 +1,107 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer_list
+read_file("2026/03/input_files/input", buffer_list)
+// read_file("2026/03/input_files/test2.1", buffer_list)
+// read_file("2026/03/input_files/test2.2", buffer_list)
+// read_file("2026/03/input_files/test2.3", buffer_list)
+// read_file("2026/03/input_files/test2.4", buffer_list)
+// read_file("2026/03/input_files/test2.5", buffer_list)
+
+// for speedy purposes, make it an array
+array[char] buffer = array(buffer_list.size())
+for u64 index = 0; index < buffer_list.size(); index++:
+    buffer.set(index, buffer_list.get(index))
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+bool grid_get(array[char] buffer, u64 WIDTH, u64 HEIGHT, u64 row, u64 col):
+    if row >= WIDTH:
+        return false
+    if col >= HEIGHT:
+        return false
+
+    u64 pos = row * (WIDTH + 1) + col
+    return buffer.get(pos) == '#'
+
+void add_list(list[u64] sorted, u64 value):
+    for u64 index = 0; index < sorted.size(); index++:
+        if value < sorted.get(index):
+            sorted.insert(index, value)
+            return
+    sorted.add(value)
+
+u64 get_hash(u64 MAX, u64 row, u64 col, u64 x, u64 y):
+    u64 p1 = row * MAX + col
+    u64 p2 = (row + y) * MAX + col + x
+    u64 p3 = (row + x) * MAX + col - y
+    u64 p4 = (row + y + x) * MAX + col + x - y
+
+    list[u64] sorted
+    add_list(sorted, p1)
+    add_list(sorted, p2)
+    add_list(sorted, p3)
+    add_list(sorted, p4)
+
+    u64 hash = 0
+    for u64 index = 0; index < sorted.size(); index++:
+        hash *= MAX * MAX
+        hash += sorted.get(index)
+    return hash
+
+void check_pos(array[char] buffer, list[u64] hits, u64 MAX, u64 WIDTH, u64 HEIGHT, u64 row, u64 col):
+    if !grid_get(buffer, WIDTH, HEIGHT, row, col):
+        return
+    // when it's a hit, we need three more hits
+    for u64 offset_x = 0; offset_x < WIDTH - col; offset_x++:
+        for u64 offset_y = 0; offset_y < HEIGHT - row; offset_y++:
+            if (bool)(offset_x == 0) && (bool)(offset_y == 0):
+                continue
+            // check right
+            if !grid_get(buffer, WIDTH, HEIGHT, row + offset_y, col + offset_x):
+                continue
+            // check bottom
+            if !grid_get(buffer, WIDTH, HEIGHT, row + offset_x, col - offset_y):
+                continue
+            // check bottom right
+            if !grid_get(buffer, WIDTH, HEIGHT, row + offset_y + offset_x, col + offset_x - offset_y):
+                continue
+            // we found a square!
+            u64 hash = get_hash(MAX, row, col, offset_x, offset_y)
+            // check if the hash is already in the list
+            bool is_hit = true
+            for u64 index = 0; index < hits.size(); index++:
+                if hits.get(index) == hash:
+                    is_hit = false
+                    break
+            if !is_hit:
+                continue
+            // we got a (new) hit!
+            println("{row=} {col=} {offset_x=} {offset_y=} {hash=}")
+            hits.add(hash)
+
+u64 WIDTH = 0
+u64 HEIGHT = 0
+for u64 index = 0; index < buffer.size(); index++:
+    if buffer.get(index) == '\n':
+        WIDTH = index
+        HEIGHT = buffer.size() / (WIDTH + 1)
+        break
+u64 MAX = 0
+if WIDTH > HEIGHT:
+    MAX = WIDTH
+else:
+    MAX = HEIGHT
+
+// outer loop, loop through all rows
+list[u64] hits
+for u64 row = 0; row < WIDTH - 1; row++:
+    for u64 col = 0; col < HEIGHT - 1; col++:
+        // check for a hit
+        check_pos(buffer, hits, MAX, WIDTH, HEIGHT, row, col)
+
+println("[solution] the map contains this amount of (also rotated) squares: {hits.size()}")

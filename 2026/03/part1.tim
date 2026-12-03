@@ -1,0 +1,63 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer_list
+read_file("2026/03/input_files/input", buffer_list)
+// read_file("2026/03/input_files/test1.1", buffer_list)
+// read_file("2026/03/input_files/test1.2", buffer_list)
+// read_file("2026/03/input_files/test1.3", buffer_list)
+
+// for speedy purposes, make it an array
+array[char] buffer = array(buffer_list.size())
+for u64 index = 0; index < buffer_list.size(); index++:
+    buffer.set(index, buffer_list.get(index))
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+bool grid_get(array[char] buffer, u64 width, u64 height, u64 row, u64 col):
+    if row >= width:
+        return false
+    if col >= height:
+        return false
+
+    u64 pos = row * (width + 1) + col
+    return buffer.get(pos) == '#'
+
+u64 check_pos(array[char] buffer, u64 width, u64 height, u64 row, u64 col):
+    if !grid_get(buffer, width, height, row, col):
+        return false
+    // when it's a hit, we need three more hits
+    u64 hits = 0
+    for u64 offset = 1; offset < width - col; offset++:
+        // check right
+        if !grid_get(buffer, width, height, row, col + offset):
+            continue
+        // check bottom
+        if !grid_get(buffer, width, height, row + offset, col):
+            continue
+        // check bottom right
+        if !grid_get(buffer, width, height, row + offset, col + offset):
+            continue
+        // we found a square!
+        hits++
+    return hits
+
+u64 WIDTH = 0
+u64 HEIGHT = 0
+for u64 index = 0; index < buffer.size(); index++:
+    if buffer.get(index) == '\n':
+        WIDTH = index
+        HEIGHT = buffer.size() / (WIDTH + 1)
+        break
+
+// outer loop, loop through all rows
+u64 hits = 0
+for u64 row = 0; row < WIDTH - 1; row++:
+    for u64 col = 0; col < HEIGHT - 1; col++:
+        // check for a hit
+        hits += check_pos(buffer, WIDTH, HEIGHT, row, col)
+
+println("[solution] the map contains this amount of squares: {hits}")
