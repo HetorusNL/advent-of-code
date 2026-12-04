@@ -16,6 +16,8 @@ class AoCRunner:
                 "Day 02 Part 2: [solution] distance traveled by the robot with the rearranged program: 5815",
                 "Day 03 Part 1: [solution] the map contains this amount of squares: 345",
                 "Day 03 Part 2: [solution] the map contains this amount of (also rotated) squares: 1525",
+                "Day 04 Part 1: [solution] the barcodes can be printed in instructions: 8119",
+                "Day 04 Part 2: [solution] the single giant barcode can be printed in instructions: 1610",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

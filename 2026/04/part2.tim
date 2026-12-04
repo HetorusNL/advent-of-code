@@ -1,0 +1,63 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/04/input_files/input", buffer)
+// read_file("2026/04/input_files/test2", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+bool test_cycle(array[char] barcode, u64 cycle_size):
+    println("processing {cycle_size=}")
+    // loop through all positions in the cycle with specified size
+    for u64 index = 0; index < cycle_size; index++:
+        // no char found yet, so dummy char is placed
+        bool char_found = false
+        char must_be_char = '?'
+
+        // loop through all barcode chars for the current position in the cycle
+        for u64 barcode_index = index; barcode_index < barcode.size(); barcode_index += cycle_size:
+            char c = barcode.get(barcode_index)
+            // ignore /care positions
+            if c == '?':
+                continue
+            // if a char is already found, it must match the current one
+            if char_found:
+                if c != must_be_char:
+                    return false
+            // otherwise all nect chars must match this one
+            char_found = true
+            must_be_char = c
+
+    // when we get here, all cycles passed, so solution found
+    return true
+
+// remove newlines and create full barcode
+list[char] barcode_list
+for u64 index = 0; index < buffer.size(); index++:
+    char c = buffer.get(index)
+    if c != '\n':
+        barcode_list.add(c)
+
+// convert to array for more speed
+array[char] barcode = array(barcode_list.size())
+for u64 index = 0; index < barcode_list.size(); index++:
+    barcode.set(index, barcode_list.get(index))
+
+// print the barcode to be processed
+print("processing barcode: ")
+for u64 index = 0; index < barcode.size(); index++:
+    print(barcode.get(index))
+println("")
+
+// find the smallest cycle size, that still fulfills the cycle
+u64 instructions = barcode.size()
+for u64 cycle_size = 1; cycle_size < barcode.size(); cycle_size++:
+    if test_cycle(barcode, cycle_size):
+        instructions = cycle_size
+        break
+
+println("[solution] the single giant barcode can be printed in instructions: {instructions}")

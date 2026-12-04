@@ -1,0 +1,98 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/04/input_files/input", buffer)
+// read_file("2026/04/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+bool can_print(array[char] barcode, array[char] pattern):
+    u64 index = 0
+
+    // test that the barcode is equal, or '?'
+    while index < barcode.size():
+        for u64 subindex = 0; subindex < pattern.size(); subindex++:
+            bool equal = barcode.get(index) == pattern.get(subindex) || barcode.get(index) == '?'
+            if !equal:
+                return false
+            index++
+            if index == barcode.size():
+                breakall
+
+    // and print the pattern
+    // print("barcode can be printed with pattern:")
+    // for u64 index = 0; index < pattern.size(); index++:
+    //     print(pattern.get(index))
+    // println("")
+
+    return true
+
+bool add_char(array[char] barcode, array[char] chars, array[char] pattern, u64 length, u64 current_length):
+    // test if it can print if the current length is reached
+    if length == current_length:
+        return can_print(barcode, pattern)
+
+    // or test-add all possible characters to the current_length position and recurse
+    for u64 index = 0; index < chars.size(); index++:
+        pattern.set(current_length, chars.get(index))
+        // if any of the function calls return true, let it ripple back to the main function
+        return_if_value true:
+            add_char(barcode, chars, pattern, length, current_length + 1)
+    
+    return false
+
+bool test_length(array[char] barcode, array[char] chars, u64 length):
+    // populate the pattern array of requested size and start recursion
+    array[char] pattern = array(length)
+    if add_char(barcode, chars, pattern, length, 0):
+        return true
+    return false
+
+u64 process(array[char] barcode, array[char] chars):
+    // print the barcode to be processed
+    // print("processing barcode: ")
+    // for u64 index = 0; index < barcode.size(); index++:
+    //     print(barcode.get(index))
+    // println("")
+
+    // estimate the minimum required size by testing all patterns
+    for u64 length = 1; length <= barcode.size(); length++:
+        if test_length(barcode, chars, length):
+            return length
+    
+    // should not be reached, but otherwise
+    return 0
+
+// all printable chars
+array[char] chars = array(6)
+chars.set(0, 'r')
+chars.set(1, 'o')
+chars.set(2, 'y')
+chars.set(3, 'g')
+chars.set(4, 'b')
+chars.set(5, 'v')
+
+// loop through the list until newline, then we have a barcode, process it
+list[char] barcode_list
+u64 instructions = 0
+for u64 index = 0; index < buffer.size(); index++:
+    char c = buffer.get(index)
+    if c == '\n':
+        // convert to array for more speed
+        array[char] barcode = array(barcode_list.size())
+        for u64 index = 0; index < barcode_list.size(); index++:
+            barcode.set(index, barcode_list.get(index))
+
+        // process the barcode
+        u64 new_instructions = process(barcode, chars)
+        instructions += new_instructions
+        while barcode_list.size():
+            barcode_list.del(0)
+    else:
+        barcode_list.add(c)
+
+println("[solution] the barcodes can be printed in instructions: {instructions}")
