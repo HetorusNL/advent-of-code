@@ -18,6 +18,8 @@ class AoCRunner:
                 "Day 03 Part 2: [solution] the map contains this amount of (also rotated) squares: 1525",
                 "Day 04 Part 1: [solution] the barcodes can be printed in instructions: 8119",
                 "Day 04 Part 2: [solution] the single giant barcode can be printed in instructions: 1610",
+                "Day 05 Part 1: [solution] the sum of every number reachable in at most three button presses is 26904",
+                "Day 05 Part 2: [solution] the sum of every <= 9999 number reachable by any button presses is 43594368",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

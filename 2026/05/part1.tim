@@ -1,0 +1,236 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/05/input_files/input", buffer)
+// read_file("2026/05/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+enum operation:
+    APPEND
+    MULTIPLY
+    DIVIDE
+    REPLACE
+    OCTAL
+    BACKSPACE
+
+// store buttons as triplets: [operation] [value1?, value2?], where values are optional
+list[operation] ops
+list[u64] values
+
+u64 get_number(list[char] buffer, u64 index):
+    u64 value = 0
+    char c = buffer.get(index)
+    while c >= '0' && c <= '9':
+        value += (u64)(c - '0')
+        index++
+        c = buffer.get(index)
+    return value
+
+u64 get_digits(u64 value):
+    // the case where the value is 0
+    if value == 0:
+        return 1
+
+    // otherwise get the digits by dividing by 10
+    u64 digits = 0
+    while value > 9:
+        digits++
+        value /= 10
+    return digits + 1
+
+void parse_button(list[operation] ops, list[u64] values, list[char] buffer, u64 index):
+    // test octal
+    if buffer.get(index) == 'o':
+        operation op = operation.OCTAL
+        ops.add(op)
+        values.add(0)
+        values.add(0)
+        return
+
+    // test backspace
+    if buffer.get(index) == 'b':
+        operation op = operation.BACKSPACE
+        ops.add(op)
+        values.add(0)
+        values.add(0)
+        return
+
+    // test multiply
+    if buffer.get(index) == '*':
+        operation op = operation.MULTIPLY
+        ops.add(op)
+        values.add(get_number(buffer, index + 1))
+        values.add(0)
+        return
+
+    // test divide
+    if buffer.get(index) == '/':
+        operation op = operation.DIVIDE
+        ops.add(op)
+        values.add(get_number(buffer, index + 1))
+        values.add(0)
+        return
+
+    // test append
+    u64 number = get_number(buffer, index)
+    u64 digits = get_digits(number)
+    if buffer.get(index + digits) == ']':
+        operation op = operation.APPEND
+        ops.add(op)
+        values.add(number)
+        values.add(0)
+        return
+
+    // otherwise it must be replace
+    u64 number2 = get_number(buffer, index + digits + 2)
+    if buffer.get(index + digits) == '-':
+        operation op = operation.REPLACE
+        ops.add(op)
+        values.add(number)
+        values.add(number2)
+        return
+
+    // panic, operation not found
+    println("operation not found!")
+    while true:
+
+u64 perform_operation(operation op, u64 value1, u64 value2, u64 prev_value):
+    switch op:
+        case operation.APPEND:
+            u64 value_a = value1
+            u64 digits = get_digits(value_a)
+            for u64 i = 0; i < digits; i++:
+                prev_value *= 10
+            return prev_value + value_a
+
+        case operation.MULTIPLY:
+            u64 value_m = value1
+            return prev_value * value_m
+
+        case operation.DIVIDE:
+            u64 value_d = value1
+            return prev_value / value_d
+
+        case operation.REPLACE:
+            // find highest mask value in current number
+            u64 mask_value = 10
+            while mask_value <= prev_value:
+                mask_value *= 10
+
+            // don't perform calculations on leading zeros
+            mask_value /= 10
+
+            // perform the calculation
+            u64 value_r = 0
+            while mask_value > 0:
+                u64 fits = prev_value / mask_value
+                prev_value -= fits * mask_value
+                // in case of replace, check and replace fits with replacement
+                if fits == value1:
+                    fits = value2
+                value_r *= 10
+                value_r += fits
+                mask_value /= 10
+
+            return value_r
+
+        case operation.OCTAL:
+            // find highest octal number in current number
+            u64 octal_value = 8
+            while octal_value <= prev_value:
+                octal_value *= 8
+
+            // don't perform calculations on leading zeros
+            octal_value /= 8
+
+            // perform the calculation
+            u64 value_o = 0
+            while octal_value > 0:
+                u64 fits = prev_value / octal_value
+                prev_value -= fits * octal_value
+                value_o *= 10
+                value_o += fits
+                octal_value /= 8
+
+            return value_o
+
+        case operation.BACKSPACE:
+            return prev_value / 10
+
+u64 perform_operation_index(list[operation] ops, list[u64] values, u64 index, u64 prev_value):
+    operation op = ops.get(index)
+    u64 value1 = values.get(index * 2)
+    u64 value2 = values.get(index * 2 + 1)
+    return perform_operation(op, value1, value2, prev_value)
+
+void iterate_operation(list[u64] results, list[operation] ops, list[u64] values, u64 iterates_left, u64 prev_value):
+    // when iterates_left is 0, were finished
+    if iterates_left == 0:
+        // println(prev_value)
+        // add the (unique) result
+        for u64 index = 0; index < results.size(); index++:
+            if prev_value == results.get(index):
+                return
+        results.add(prev_value)
+        return
+
+    // otherwise, perform all operations
+    for u64 index = 0; index < ops.size(); index++:
+        u64 value = perform_operation_index(ops, values, index, prev_value)
+        iterate_operation(results, ops, values, iterates_left - 1, value)
+
+// parse the buttons
+u64 index = 0
+while index < buffer.size():
+    // on newline we're done
+    if buffer.get(index) == '\n':
+        break
+
+    // skip opening bracket
+    index++
+
+    // parse the button
+    parse_button(ops, values, buffer, index)
+
+    // skip until the next opening bracket
+    while index < buffer.size():
+        if buffer.get(index) == ']':
+            index += 2
+            break
+        index++
+
+// print the functions
+for u64 index = 0; index < ops.size(); index++:
+    println("{ops.get(index).to_string()}: {values.get(index * 2)}, {values.get(index * 2 + 1)}")
+
+// println("{perform_operation(operation.APPEND, 3, 0, 5)=}")
+// println("{perform_operation(operation.APPEND, 5, 0, 52)=}")
+// println("{perform_operation(operation.MULTIPLY, 3, 0, 20)=}")
+// println("{perform_operation(operation.DIVIDE, 3, 0, 21)=}")
+// println("{perform_operation(operation.DIVIDE, 3, 0, 20)=}")
+// println("{perform_operation(operation.REPLACE, 0, 8, 0)=}")
+// println("{perform_operation(operation.REPLACE, 0, 8, 808)=}")
+// println("{perform_operation(operation.REPLACE, 0, 8, 346034960)=}")
+// println("{perform_operation(operation.OCTAL, 0, 0, 123)=}")
+// println("{perform_operation(operation.OCTAL, 0, 0, 173)=}")
+// println("{perform_operation(operation.OCTAL, 0, 0, 1234567890)=}")
+// println("{perform_operation(operation.BACKSPACE, 0, 0, 255)=}")
+// println("{perform_operation(operation.BACKSPACE, 0, 0, 0)=}")
+
+// test all permutations of 3 operations
+void calculate(list[operation] ops, list[u64] values):
+    list[u64] results
+    iterate_operation(results, ops, values, 1, 0)
+    iterate_operation(results, ops, values, 2, 0)
+    iterate_operation(results, ops, values, 3, 0)
+    u64 result = 0
+    for u64 index = 0; index < results.size(); index++:
+        // println(results.get(index))
+        result += results.get(index)
+    println("[solution] the sum of every number reachable in at most three button presses is {result}")
+calculate(ops, values)
