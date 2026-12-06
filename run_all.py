@@ -20,6 +20,8 @@ class AoCRunner:
                 "Day 04 Part 2: [solution] the single giant barcode can be printed in instructions: 1610",
                 "Day 05 Part 1: [solution] the sum of every number reachable in at most three button presses is 26904",
                 "Day 05 Part 2: [solution] the sum of every <= 9999 number reachable by any button presses is 43594368",
+                "Day 06 Part 1: [solution] ID of the light which is exactly in the middle of the grid: 499",
+                "Day 06 Part 2: [solution] the mapped coordinates of the light with ID 2026 is: 45,55",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

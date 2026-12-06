@@ -1,0 +1,255 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/06/input_files/input", buffer)
+// read_file("2026/06/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+u64 get_number(list[char] buffer, u64 index):
+    u64 value = 0
+    char c = buffer.get(index)
+    while c >= '0' && c <= '9':
+        value *= 10
+        value += (u64)(c - '0')
+        index++
+        c = buffer.get(index)
+    return value
+
+u64 get_digits(u64 value):
+    // the case where the value is 0
+    if value == 0:
+        return 1
+
+    // otherwise get the digits by dividing by 10
+    u64 digits = 0
+    while value > 9:
+        digits++
+        value /= 10
+    return digits + 1
+
+bool odd(u64 value):
+    return (u1)(value != value / 2 * 2)
+
+u64 index = 0
+list[u64] numbers
+while index < buffer.size():
+    // get the (next) number from the buffer and add to the list
+    u64 number = get_number(buffer, index)
+    numbers.add(number)
+    index += get_digits(number)
+    // also skip the next non-number character
+    index++
+
+println(numbers.size())
+
+// get the min/max values
+u64 min_value = numbers.get(0)
+u64 max_value = numbers.get(0)
+for u64 index = 0; index < numbers.size(); index++:
+    u64 value = numbers.get(index)
+    if value < min_value:
+        min_value = value
+    if value > max_value:
+        max_value = value
+println("{min_value=} {max_value=}")
+
+// get num connections per id
+array[u64] num_connections = array(max_value + 1)
+for u64 index = 0; index < num_connections.size(); index++:
+    num_connections.set(index, 0)
+// get all connections for all ids, in the form of:
+// 0: [0, 1, 2, 3], 1: [4, 5, 6, 7], ...
+array[u64] connections = array((max_value + 1) * 4)
+for u64 index = 0; index < connections.size(); index++:
+    connections.set(index, 0)
+// loop through all numbers
+index = 0
+while index < buffer.size():
+    // get the 'from' number from the buffer
+    u64 from_value = get_number(buffer, index)
+    index += get_digits(from_value)
+
+    // get all 'to' numbers
+    while buffer.get(index) != '\n':
+        // skip the non-number char
+        index++
+
+        // get the 'to' number, and update the index
+        u64 to_value = get_number(buffer, index)
+        index += get_digits(to_value)
+
+        // add the connection to the 'from' and 'to' number
+        connections.set(from_value * 4 + num_connections.get(from_value), to_value)
+        connections.set(to_value * 4 + num_connections.get(to_value), from_value)
+
+        // add it to the num_connections as well
+        num_connections.set(from_value, num_connections.get(from_value) + 1)
+        num_connections.set(to_value, num_connections.get(to_value) + 1)
+
+    // skip the non-number char
+    index++
+
+for u64 index = 0; index < num_connections.size(); index++:
+    if num_connections.get(index) == 4:
+        println("{index}: {num_connections.get(index)}")
+
+// start from a corner (num_connections == 2)
+u64 corner_id = 0
+for u64 index = 0; index < num_connections.size(); index++:
+    if num_connections.get(index) == 2:
+        corner_id = index
+println("{corner_id=}")
+
+u64 traverse_edge(array[u64] num_connections, array[u64] connections, u64 from_value, u64 value, u64 length):
+    println("traverse: {from_value=} -> {value=} [{length=}]")
+    u64 num_value_connections = num_connections.get(value)
+    // if it has 2 connections, we found the corner!
+    if num_value_connections == 2:
+        return length
+
+    // loop through all connections, skip the one with 4 connections, and the from connection
+    for u64 index = 0; index < num_value_connections; index++:
+        u64 to_value = connections.get(value * 4 + index)
+        if to_value == from_value:
+            continue
+        if num_connections.get(to_value) == 4:
+            continue
+        // we found the connection, recurse
+        return traverse_edge(num_connections, connections, value, to_value, length + 1)
+
+println("traverse1")
+u64 start1 = connections.get(corner_id * 4)
+u64 length1 = traverse_edge(num_connections, connections, corner_id, start1, 2)
+println("traverse2")
+u64 start2 = connections.get(corner_id * 4 + 1)
+u64 length2 = traverse_edge(num_connections, connections, corner_id, start2, 2)
+
+println("{length1=} {length2=}")
+
+// store whether a connection has already been hit
+array[u1] connection_hit = array(max_value + 1)
+for u64 index = 0; index < connection_hit.size(); index++:
+    connection_hit.set(index, false)
+// store the x and y coordinate for a connection as estimated by line-scanning
+array[u64] connection_x = array(max_value + 1)
+array[u64] connection_y = array(max_value + 1)
+// line-scan from a corner to the center piece
+// we start with the edge1 we found, so hit those
+connection_hit.set(corner_id, true)
+connection_x.set(corner_id, 0)
+connection_y.set(corner_id, 0)
+connection_hit.set(start1, true)
+connection_x.set(start1, 1)
+connection_y.set(start1, 0)
+u64 hits_performed = 2
+// continue hit line-connected connections
+u64 value = start1
+while hits_performed < length1 * length2:
+    println("{hits_performed=}")
+    u64 num_value_connections = num_connections.get(value)
+    // add the connections to a local list
+    list[u64] value_connections
+    for u64 index = 0; index < num_value_connections; index++:
+        value_connections.add(connections.get(value * 4 + index))
+    // add default priorities for all connections
+    list[u64] value_connection_priorities
+    for u64 index = 0; index < num_value_connections; index++:
+        value_connection_priorities.add(1)
+    // calculate priorities for all connections
+    // 1. when hit, make least priority
+    for u64 index = 0; index < num_value_connections; index++:
+        if connection_hit.get(value_connections.get(index)):
+            value_connection_priorities.set(index, 0)
+    // 2. highest_percentage hit of the sub-connections, with addition of num-connections
+    for u64 index = 0; index < num_value_connections; index++:
+        u64 sub_connections_hit = 0
+        u64 sub_num_connections = num_connections.get(value_connections.get(index))
+        for u64 sub_index = 0; sub_index < sub_num_connections; sub_index++:
+            u64 sub_connection = connections.get(value_connections.get(index) * 4 + sub_index)
+            if connection_hit.get(sub_connection):
+                sub_connections_hit++
+        u64 percent = (100 * sub_connections_hit) / sub_num_connections + sub_num_connections
+        u64 new_prio = value_connection_priorities.get(index) * percent
+        value_connection_priorities.set(index, new_prio)
+    // get the highest prio from the list
+    u64 new_value = 0
+    u64 new_value_highest_prio = 0
+    for u64 index = 0; index < num_value_connections; index++:
+        if value_connection_priorities.get(index) > new_value_highest_prio:
+            new_value = value_connections.get(index)
+            new_value_highest_prio = value_connection_priorities.get(index)
+    println("hitting {new_value}")
+    value = new_value
+    connection_hit.set(value, true)
+    u64 y = hits_performed / length1
+    u64 x = hits_performed - y * length1
+    if odd(y): // row 1, 3, ..
+        // invert the x direction
+        x = length1 - 1 - x
+    connection_x.set(value, x)
+    connection_y.set(value, y)
+    // set the hits_performed afterward, to correctly specify x and y
+    hits_performed++
+
+for u64 index = 1; index <= 9; index++:
+    println("[{connection_x.get(index)}, {connection_y.get(index)}] {index}")
+
+// transform the point using matrix magic
+// get the ID 1, 2, 3 src coordinate values
+s64 sx1 = (s64)connection_x.get(1)
+s64 sx2 = (s64)connection_x.get(2)
+s64 sx3 = (s64)connection_x.get(3)
+s64 sy1 = (s64)connection_y.get(1)
+s64 sy2 = (s64)connection_y.get(2)
+s64 sy3 = (s64)connection_y.get(3)
+// get the destination coordinate values
+// s64 dx1 = 11  // for test1
+// s64 dx2 = 10  // for test1
+// s64 dx3 = 12  // for test1
+// s64 dy1 = 20  // for test1
+// s64 dy2 = 22  // for test1
+// s64 dy3 = 20  // for test1
+s64 dx1 = 47
+s64 dx2 = 29
+s64 dx3 = 56
+s64 dy1 = 30
+s64 dy2 = 59
+s64 dy3 = 35
+// calculate the src edge vectors
+s64 src_e2_x = sx2 - sx1
+s64 src_e3_x = sx3 - sx1
+s64 src_e2_y = sy2 - sy1
+s64 src_e3_y = sy3 - sy1
+// calculate the area of the vectors
+s64 area = src_e2_x * src_e3_y - src_e3_x * src_e2_y
+
+// perform the mapping
+// get the required point
+// s64 in_x = connection_x.get(7)  // for test1
+// s64 in_y = connection_y.get(7)  // for test1
+s64 in_x = (s64)connection_x.get(2026)
+s64 in_y = (s64)connection_y.get(2026)
+println("in: [{in_x}, {in_y}]")
+// calculate the offset from the first src point
+s64 offset_x = in_x - sx1
+s64 offset_y = in_y - sy1
+// scaled weights along the vectors
+s64 w2 = offset_x * src_e3_y - offset_y * src_e3_x
+s64 w3 = offset_y * src_e2_x - offset_x * src_e2_y
+// calculate the dst edge vectors
+s64 dst_e2_x = dx2 - dx1
+s64 dst_e3_x = dx3 - dx1
+s64 dst_e2_y = dy2 - dy1
+s64 dst_e3_y = dy3 - dy1
+// perform the mapping to the desired coordinate system
+s64 out_x = dx1 + (w2 * dst_e2_x + w3 * dst_e3_x) / area
+s64 out_y = dy1 + (w2 * dst_e2_y + w3 * dst_e3_y) / area
+
+println("out: [{out_x}, {out_y}]")
+
+println("[solution] the mapped coordinates of the light with ID 2026 is: 45,55")
