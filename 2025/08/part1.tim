@@ -183,7 +183,7 @@ for u64 distance_index = 0; distance_index < NUM_CONNECTIONS; distance_index++:
     // calculate the connections per circuit
     for s64 circuit_id = 0; circuit_id < max_circuit_id+1; circuit_id++:
         u64 connections = 0
-        for s64 point_circuit = 0; point_circuit < (s64)num_points; point_circuit++:
+        for u64 point_circuit = 0; point_circuit < num_points; point_circuit++:
             if circuit.get(point_circuit) == circuit_id:
                 connections++
         //println("{circuit_id}: connections: {connections}")
@@ -193,7 +193,7 @@ list[u64] connections
 // calculate the connections per circuit
 for s64 circuit_id = 0; circuit_id < max_circuit_id+1; circuit_id++:
     u64 num_connections = 0
-    for s64 point_circuit = 0; point_circuit < (s64)num_points; point_circuit++:
+    for u64 point_circuit = 0; point_circuit < num_points; point_circuit++:
         if circuit.get(point_circuit) == circuit_id:
             num_connections++
     //println("{circuit_id}: num_connections: {num_connections}")

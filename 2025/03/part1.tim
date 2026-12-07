@@ -22,13 +22,13 @@ for u64 index = 0; run; index++:
 list[u8] batteries
 for u8 row = 0; row < rows; row++:
     for u8 col = 0; col < cols; col++:
-        batteries.add(buffer.get(row*(cols+1)+col) - '0')
+        batteries.add((u8)(buffer.get((u64)(row*(cols+1)+col)) - '0'))
 println("rows: {rows}, cols: {cols}")
 
 // print the input
 for u8 row = 0; row < rows; row++:
     for u8 col = 0; col < cols; col++:
-        print(batteries.get(row*cols + col))
+        print(batteries.get((u64)(row*cols + col)))
     println("")
 
 // loop through the battery banks
@@ -37,10 +37,10 @@ for u8 row = 0; row < rows; row++:
     u8 row_max_joltage = 0
     bool run1 = true
     for u8 col1 = 0; col1 < cols-1; col1++:
-        u8 first_joltage = batteries.get(row*cols + col1)*10
+        u8 first_joltage = batteries.get((u64)(row*cols + col1))*10
         if first_joltage + 9 > row_max_joltage:
             for u8 col2 = col1+1; col2 < cols; col2++:
-                u8 this_joltage = batteries.get(row*cols + col2)
+                u8 this_joltage = batteries.get((u64)(row*cols + col2))
                 if first_joltage + this_joltage > row_max_joltage:
                     row_max_joltage = first_joltage + this_joltage
     total_joltage += (u32)row_max_joltage

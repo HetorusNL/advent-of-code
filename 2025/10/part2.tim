@@ -19,7 +19,7 @@ u64 get_int(char c):
     return (u64)(c - '0')
 
 // matrix will be in the form:
-// s64 rows, s64 cols
+// u64 rows, u64 cols
 // for row in rows:
 //     for col in cols:
 //         s64 cell
@@ -46,8 +46,8 @@ void matrix_print_cell(s64 value):
     else:
         print("    {value}")
 
-s64 matrix_del(list[s64] matrix, s64 row, s64 col):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+s64 matrix_del(list[s64] matrix, u64 row, u64 col):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     // first get the value
     s64 value = matrix.get(2 + row * cols + col)  // MATRIX_DATA
     // then delete the value at the row,col
@@ -55,23 +55,23 @@ s64 matrix_del(list[s64] matrix, s64 row, s64 col):
     // finally return the already fetched value
     return value
 
-s64 matrix_get(list[s64] matrix, s64 row, s64 col):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+s64 matrix_get(list[s64] matrix, u64 row, u64 col):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     return matrix.get(2 + row * cols + col)  // MATRIX_DATA
 
-void matrix_ins(list[s64] matrix, s64 row, s64 col, s64 value):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+void matrix_ins(list[s64] matrix, u64 row, u64 col, s64 value):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     matrix.insert(2 + row * cols + col, value)  // MATRIX_DATA
 
-void matrix_set(list[s64] matrix, s64 row, s64 col, s64 value):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+void matrix_set(list[s64] matrix, u64 row, u64 col, s64 value):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     matrix.set(2 + row * cols + col, value)  // MATRIX_DATA
 
 void matrix_print(list[s64] matrix):
     // print the top row with the A ... n, V
     // start with an empty space for the row index
     matrix_print_char(' ')
-    for s64 col = 0; col < matrix.get(1) - 1; col++:  // MATRIX_COLS - 1
+    for u64 col = 0; col < (u64)matrix.get(1) - 1; col++:  // MATRIX_COLS - 1
         // print the col letter
         matrix_print_char('A' + (char)col)
     // end with the V col
@@ -79,48 +79,48 @@ void matrix_print(list[s64] matrix):
     println("")
 
     // print the rows with data
-    s64 rows = matrix.get(0)  // MATRIX_ROWS
-    for s64 row = 0; row < rows; row++:
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    for u64 row = 0; row < rows; row++:
         // start with the row index
-        matrix_print_cell(row)
+        matrix_print_cell((s64)row)
         // print the row values
-        for s64 col = 0; col < matrix.get(1); col++:  // MATRIX_COLS
+        for u64 col = 0; col < (u64)matrix.get(1); col++:  // MATRIX_COLS
             matrix_print_cell(matrix_get(matrix, row, col))
         println("")
 
 void matrix_create(list[u64] indicator_list, list[u64] button_offsets, list[u64] button_num_indicators, list[u64] joltage_goal, list[s64] matrix):
     // get the number of rows and columns of the matrix
-    s64 cols = (s64)(button_offsets.size() + 1)
-    s64 rows = (s64)(joltage_goal.size())
+    u64 cols = button_offsets.size() + 1
+    u64 rows = joltage_goal.size()
 
     // create matrix filled with zeros
     println("creating matrix with rows: {rows}, cols: {cols}")
-    matrix.add(rows)  // at MATRIX_ROWS
-    matrix.add(cols)  // at MATRIX_COLS
+    matrix.add((s64)rows)  // at MATRIX_ROWS
+    matrix.add((s64)cols)  // at MATRIX_COLS
     for u64 row = 0; row < (u64)rows; row++:
         for u64 col = 0; col < (u64)cols; col++:
             matrix.add(0)  // at MATRIX_DATA and further
 
     // add the joltage goal values to the V column
     for u64 index = 0; index < joltage_goal.size(); index++:
-        s64 joltage = (s64)(joltage_goal.get(index))
-        matrix_set(matrix, (s64)index, cols-1, joltage)
+        u64 joltage = joltage_goal.get(index)
+        matrix_set(matrix, index, cols-1, (s64)joltage)
 
     // add the coefficient values to the matrix
-    for s64 col = 0; col < cols-1; col++:
+    for u64 col = 0; col < cols-1; col++:
         // get the start offset in the indicator list for the current button
         u64 offset = button_offsets.get(col)
         // loop through all indicators in the list
         for u64 index = 0; index < button_num_indicators.get(col); index++:
             u64 indicator = indicator_list.get(offset + index)
             // set the indicator in the matrix to '1'
-            s64 row = (s64)(indicator)
+            u64 row = indicator
             matrix_set(matrix, row, col, 1)
 
-void matrix_move_row(list[s64] matrix, s64 row_index_from, s64 row_index_to):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+void matrix_move_row(list[s64] matrix, u64 row_index_from, u64 row_index_to):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     // move the row from row_index_from to row_index_to, leaving the rest of the matrix in order
-    for s64 index = 0; index < cols; index++:
+    for u64 index = 0; index < cols; index++:
         // every operation perform the following:
         // get the value from the row_index_from last col and
         // delete the value at the index_form last col position at the same time
@@ -131,12 +131,12 @@ void matrix_move_row(list[s64] matrix, s64 row_index_from, s64 row_index_to):
 
 void matrix_make_ref(list[s64] matrix):
     println("making matrix into REF form")
-    s64 next_row_to_sort = 0
-    s64 rows = matrix.get(0)  // MATRIX_ROWS
-    s64 cols = matrix.get(1)  // MATRIX_COLS
+    u64 next_row_to_sort = 0
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
     // sort the matrix based on first non-zero value in the row
-    for s64 col = 0; col < cols; col++:
-        for s64 row = next_row_to_sort; row < rows; row++:
+    for u64 col = 0; col < cols; col++:
+        for u64 row = next_row_to_sort; row < rows; row++:
             // check if this row in this col has a non-zero cell value
             s64 value = matrix_get(matrix, row, col)
             if value != 0:
@@ -156,9 +156,9 @@ void matrix_make_ref(list[s64] matrix):
             // we're fully sorted, return
             return
 
-void matrix_row_subtract(list[s64] matrix, s64 target_row, s64 row_to_subtract, s64 value, s64 pivot_value):
-    s64 cols = matrix.get(1)  // MATRIX_COLS
-    for s64 col = 0; col < cols; col++:
+void matrix_row_subtract(list[s64] matrix, u64 target_row, u64 row_to_subtract, s64 value, s64 pivot_value):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for u64 col = 0; col < cols; col++:
         // get the value from the target row and row to subtract
         s64 target_value = matrix_get(matrix, target_row, col)
         s64 subtract_value = matrix_get(matrix, row_to_subtract, col)
@@ -168,16 +168,16 @@ void matrix_row_subtract(list[s64] matrix, s64 target_row, s64 row_to_subtract, 
 bool matrix_gaussian_elimination(list[s64] matrix):
     println("performing gaussian elimination")
     bool subtraction_performed = false
-    s64 start_row = 0
-    s64 rows = matrix.get(0)  // MATRIX_ROWS
-    s64 cols = matrix.get(1)  // MATRIX_COLS
-    for s64 col = 0; col < cols; col++:
-        s64 until_row_processed = start_row
+    u64 start_row = 0
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for u64 col = 0; col < cols; col++:
+        u64 until_row_processed = start_row
 
         // if this col has a non-zero pivot, reduce all rows below
         s64 pivot_value = matrix_get(matrix, start_row, col)
         if pivot_value != 0:
-            for s64 row = start_row + 1; row < rows; row++:
+            for u64 row = start_row + 1; row < rows; row++:
                 until_row_processed = row
                 s64 value = matrix_get(matrix, row, col)
                 if value == 0:
@@ -199,10 +199,10 @@ bool matrix_gaussian_elimination(list[s64] matrix):
 
 void matrix_get_free_variables(list[s64] matrix, list[u1] is_free_var):
     // loop through all cols to see which col has a pivot
-    s64 rows = matrix.get(0)  // MATRIX_ROWS
-    s64 cols = matrix.get(1)  // MATRIX_COLS
-    s64 current_row = 0
-    for s64 col = 0; col < cols-1; col++:
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    u64 current_row = 0
+    for u64 col = 0; col < cols-1; col++:
         // if we find a non-zero value, it's a pivot, so no free variable
         if matrix_get(matrix, current_row, col) != 0:
             // not a free variable, add that to the list and increment the row
@@ -216,7 +216,7 @@ void matrix_get_free_variables(list[s64] matrix, list[u1] is_free_var):
         // besides looping through all cols, when all rows are finished we're also done
         if current_row == rows:
             // if we have any variables left, they are all free
-            while (s64)is_free_var.size() < cols-1:
+            while (u64)is_free_var.size() < cols-1:
                 println("column {'A'+(char)is_free_var.size()} is free (out of rows)")
                 is_free_var.add(true)
             return
@@ -233,15 +233,17 @@ u64 get_free_var_index(list[u1] is_free_var, u64 current_free_var):
 
 u64 matrix_get_result(list[s64] matrix, list[s64] var_value):
     // iterate through the matrix in reverse row order
-    s64 rows = matrix.get(0)  // MATRIX_ROWS
-    s64 cols = matrix.get(1)  // MATRIX_COLS
-    for s64 row = rows-1; row >= 0; row--:
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for s64 row_s = (s64)(rows-1); row_s >= 0; row_s--:
+        // use unsigned row value, but signed because of above for loop
+        u64 row = (u64)row_s
         // loop through the cols (without col V) until we find a non-zero col
-        for s64 col = 0; col < cols-1; col++:
+        for u64 col = 0; col < cols-1; col++:
             s64 pivot_value = matrix_get(matrix, row, col)
             if pivot_value != 0:
                 // this is the value we should update in var_value after calculation
-                s64 target_col = col
+                u64 target_col = col
 
                 // start with the value in col V
                 s64 value = matrix_get(matrix, row, cols-1)
@@ -267,7 +269,7 @@ u64 matrix_get_result(list[s64] matrix, list[s64] var_value):
     // if we get here we have a valid list of var_value numbers
     // return the sum of the values
     u64 result = 0
-    for s64 col = 0; col < cols-1; col++:
+    for u64 col = 0; col < cols-1; col++:
         s64 value = var_value.get(col)
         if value < 0:
             while true:
@@ -423,8 +425,8 @@ while index < buffer.size():
 
     // construct the list of var_values
     list[s64] var_value
-    s64 cols = matrix.get(1)  // MATRIX_COLS
-    for s64 col = 0; col < cols-1; col++:
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for u64 col = 0; col < cols-1; col++:
         var_value.add(0)
 
     // iterate all possible free vars with each possible value to get the lowest result

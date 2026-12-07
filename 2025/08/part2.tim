@@ -176,7 +176,7 @@ while !stop:
     // check if we have more than 1 circuit left
     if max_circuit_id >= 0:
         u64 connections = 0
-        for s64 point_circuit = 0; point_circuit < (s64)num_points; point_circuit++:
+        for u64 point_circuit = 0; point_circuit < num_points; point_circuit++:
             if circuit.get(point_circuit) == 0:
                 connections++
         //println("connections: {connections}")

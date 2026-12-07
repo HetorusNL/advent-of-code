@@ -72,7 +72,7 @@ while true:
         s64 value = (s64)(number_count.get(index))
         if value == highest_value:
             println("adding {index}")
-            highest_values_index.add(index)
+            highest_values_index.add((s64)index)
 
 // multiply the 3 most common values together
 s64 result = 1
