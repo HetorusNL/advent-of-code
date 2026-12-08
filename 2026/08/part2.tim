@@ -1,0 +1,98 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/08/input_files/input", buffer)
+// read_file("2026/08/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+u64 index = 0
+char c
+
+// parse the seed
+list[char] seed
+index += 6
+c = buffer.get(index)
+while c != '\n':
+    seed.add(c)
+    index++
+    c = buffer.get(index)
+
+// parse the password start
+u64 password_start = 0
+index += 17
+c = buffer.get(index)
+while c >= '0' && c <= '9':
+    password_start *= 10
+    password_start += (u64)(c - '0')
+    index++
+    c = buffer.get(index)
+
+// parse the password length
+u64 password_length = 0
+index += 18
+c = buffer.get(index)
+while c >= '0' && c <= '9':
+    password_length *= 10
+    password_length += (u64)(c - '0')
+    index++
+    c = buffer.get(index)
+
+// add the offset
+password_start += 100000000000000
+
+// get required seed length
+u64 required_seed_length = password_start + password_length
+
+// print the parameters
+print("seed: ")
+for u64 index = 0; index < seed.size(); index++:
+    print(seed.get(index))
+println("")
+println("{password_start=}")
+println("{password_length=}")
+
+// get the requires src length before the password can be found
+u64 src_length = 1
+u64 dst_size = seed.size() + 1
+while dst_size < password_start + password_length:
+    src_length += 2
+    dst_size += (src_length + 1) / 2
+println("{src_length=} {dst_size=}")
+
+array[char] seed_buffer = array(src_length * 2)
+for u64 index = 0; index < seed.size(); index++:
+    seed_buffer.set(index, seed.get(index))
+
+// extend the seed
+u64 seed_buffer_index = seed.size()
+for u64 index = 1; index < src_length; index++:
+    // copy index chars from index to the back
+    for u64 subindex = index; subindex >= 1; subindex--:
+        seed_buffer.set(seed_buffer_index, seed_buffer.get(index + subindex - 2))
+        seed_buffer_index++
+
+    // stop when we have enough
+    if seed_buffer_index >= src_length:
+        break
+
+// get the password
+list[char] password
+for u64 index = 0; index < (src_length + 1) / 2; index++:
+    char c = seed_buffer.get(src_length - index - 1)
+    // print("{c}")
+    u64 cursor = dst_size - (src_length + 1) / 2 + index
+    // start at password_start'th character
+    if cursor >= password_start - 1:
+        password.add(c)
+    if password.size() >= password_length:
+        break
+
+print("[solution] the new password is: ")
+for u64 index = 0; index < password.size(); index++:
+    print(password.get(index))
+println("")

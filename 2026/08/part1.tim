@@ -1,0 +1,81 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/08/input_files/input", buffer)
+// read_file("2026/08/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+u64 index = 0
+char c
+
+// parse the seed
+list[char] seed
+index += 6
+c = buffer.get(index)
+while c != '\n':
+    seed.add(c)
+    index++
+    c = buffer.get(index)
+
+// parse the password start
+u64 password_start = 0
+index += 17
+c = buffer.get(index)
+while c >= '0' && c <= '9':
+    password_start *= 10
+    password_start += (u64)(c - '0')
+    index++
+    c = buffer.get(index)
+
+// parse the password length
+u64 password_length = 0
+index += 18
+c = buffer.get(index)
+while c >= '0' && c <= '9':
+    password_length *= 10
+    password_length += (u64)(c - '0')
+    index++
+    c = buffer.get(index)
+
+// get required seed length
+u64 required_seed_length = password_start + password_length
+
+// print the parameters
+print("seed: ")
+for u64 index = 0; index < seed.size(); index++:
+    print(seed.get(index))
+println("")
+println("{password_start=}")
+println("{password_length=}")
+
+// extend the seed
+for u64 index = 1; index < required_seed_length; index++:
+    // copy index chars from index to the back
+    for u64 subindex = index; subindex >= 1; subindex--:
+        seed.add(seed.get(index + subindex - 2))
+
+    // stop when we have enough
+    if seed.size() >= required_seed_length:
+        break
+
+// print the extended seed
+print("extended seed: ")
+for u64 index = 0; index < seed.size(); index++:
+    print(seed.get(index))
+println("")
+
+// get the password
+list[char] password
+// start at password_start'th character
+for u64 index = password_start - 1; index < password_start + password_length - 1; index++:
+    password.add(seed.get(index))
+
+print("[solution] the password is: ")
+for u64 index = 0; index < password.size(); index++:
+    print(password.get(index))
+println("")
