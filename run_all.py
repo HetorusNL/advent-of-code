@@ -26,6 +26,8 @@ class AoCRunner:
                 "Day 07 Part 2: [solution] the giant X is found at coordinates: 19168,18757",
                 "Day 08 Part 1: [solution] the password is: kqrbhfpvqrpfkqrb",
                 "Day 08 Part 2: [solution] the new password is: bhffprqvpbhqkfqv",
+                "Day 09 Part 1: [solution] the total print time in microseconds for the mainboard is: 8126432078",
+                "Day 09 Part 2: [solution] the time in microseconds for the fully repaired mainboard is: 8780638291",
             ],
             "2025": [
                 "Day 01 Part 1: [solution] the number of rotations that end in zero are: 1059",

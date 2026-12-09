@@ -1,0 +1,474 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer_list
+read_file("2026/09/input_files/input", buffer_list)
+// read_file("2026/09/input_files/test1", buffer_list)
+// read_file("2026/09/input_files/test2", buffer_list)
+
+// put it in an array to speed up access
+array[char] buffer = array(buffer_list.size())
+for u64 index = 0; index < buffer.size(); index++:
+    buffer.set(index, buffer_list.get(index))
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+void print_pcb(array[char] buffer):
+    for u64 index = 0; index < buffer.size(); index++:
+        print(buffer.get(index))
+print_pcb(buffer)
+
+u64 rows = 0
+u64 cols = 0
+for u64 index = 0; index < buffer.size(); index++:
+    if buffer.get(index) == '\n':
+        cols = index
+        break
+rows = buffer.size() / (cols + 1)  // include '\n'
+println("{buffer.size()}: {rows=} {cols=}")
+
+bool pos_exists(u64 rows, u64 cols, u64 row, u64 col):
+    if row < 0 || row >= rows:
+        return false
+    if col < 0 || col >= cols:
+        return false
+    return true
+
+char get_value(array[char] buffer, u64 rows, u64 cols, u64 row, u64 col):
+    if !pos_exists(rows, cols, row, col):
+        return '#'
+    return buffer.get(row * (cols + 1) + col)
+
+void set_value(array[char] buffer, u64 rows, u64 cols, u64 row, u64 col, char value):
+    if !pos_exists(rows, cols, row, col):
+        panic("illegal position")
+    buffer.set(row * (cols + 1) + col, value)
+    // print_pcb(buffer)
+
+bool perform_checks(bool above, bool below, bool left, bool right, array[char] buffer, u64 rows, u64 cols, u64 row, u64 col):
+    // perform all checks
+    // vertical
+    if above && below && !left && !right:
+        set_value(buffer, rows, cols, row, col, '|')
+        println("'|' trace added to {row},{col}")
+        return true
+    // horizontal
+    if !above && !below && left && right:
+        set_value(buffer, rows, cols, row, col, '-')
+        println("'-' trace added to {row},{col}")
+        return true
+    // below-right
+    if !above && below && !left && right:
+        set_value(buffer, rows, cols, row, col, 'F')
+        println("'F' trace added to {row},{col}")
+        return true
+    // below-left
+    if !above && below && left && !right:
+        set_value(buffer, rows, cols, row, col, '7')
+        println("'7' trace added to {row},{col}")
+        return true
+    // above-right
+    if above && !below && !left && right:
+        set_value(buffer, rows, cols, row, col, 'L')
+        println("'L' trace added to {row},{col}")
+        return true
+    // above-left
+    if above && !below && left && !right:
+        set_value(buffer, rows, cols, row, col, 'J')
+        println("'J' trace added to {row},{col}")
+        return true
+    // nothing
+    return false
+
+// loop through all positions, and see if any has 2 empty spots
+bool anything_deduced = true
+while anything_deduced:
+    anything_deduced = false
+    for u64 row = 0; row < rows; row++:
+        for u64 col = 0; col < cols; col++:
+            if get_value(buffer, rows, cols, row, col) == '.':
+                bool found = false
+
+                // get all free spaces
+                char above_value = get_value(buffer, rows, cols, row - 1, col)
+                bool above = above_value == '.' || above_value == '|' || above_value == 'F' || above_value == '7'
+                char below_value = get_value(buffer, rows, cols, row + 1, col)
+                bool below = below_value == '.' || below_value == '|' || below_value == 'L' || below_value == 'J'
+                char left_value = get_value(buffer, rows, cols, row, col - 1)
+                bool left = left_value == '.' || left_value == '-' || left_value == 'F' || left_value == 'L'
+                char right_value = get_value(buffer, rows, cols, row, col + 1)
+                bool right = right_value == '.' || right_value == '-' || right_value == '7' || right_value == 'J'
+
+                // perform all checks
+                // vertical
+                if above && below && !left && !right:
+                    set_value(buffer, rows, cols, row, col, '|')
+                    println("'|' trace added to {row},{col}")
+                    found = true
+                // horizontal
+                if !above && !below && left && right:
+                    set_value(buffer, rows, cols, row, col, '-')
+                    println("'-' trace added to {row},{col}")
+                    found = true
+                // below-right
+                if !above && below && !left && right:
+                    set_value(buffer, rows, cols, row, col, 'F')
+                    println("'F' trace added to {row},{col}")
+                    found = true
+                // below-left
+                if !above && below && left && !right:
+                    set_value(buffer, rows, cols, row, col, '7')
+                    println("'7' trace added to {row},{col}")
+                    found = true
+                // above-right
+                if above && !below && !left && right:
+                    set_value(buffer, rows, cols, row, col, 'L')
+                    println("'L' trace added to {row},{col}")
+                    found = true
+                // above-left
+                if above && !below && left && !right:
+                    set_value(buffer, rows, cols, row, col, 'J')
+                    println("'J' trace added to {row},{col}")
+                    found = true
+                
+                if found:
+                    anything_deduced = true
+                    continue
+
+                // otherwise check that two correct shapes already exist
+                above_value = get_value(buffer, rows, cols, row - 1, col)
+                above = above_value == '|' || above_value == 'F' || above_value == '7'
+                below_value = get_value(buffer, rows, cols, row + 1, col)
+                below = below_value == '|' || below_value == 'L' || below_value == 'J'
+                left_value = get_value(buffer, rows, cols, row, col - 1)
+                left = left_value == '-' || left_value == 'F' || left_value == 'L'
+                right_value = get_value(buffer, rows, cols, row, col + 1)
+                right = right_value == '-' || right_value == '7' || right_value == 'J'
+
+                // perform all checks again
+                // vertical
+                if above && below:
+                    set_value(buffer, rows, cols, row, col, '|')
+                    println("'|' trace added to {row},{col}")
+                    found = true
+                // horizontal
+                if left && right:
+                    set_value(buffer, rows, cols, row, col, '-')
+                    println("'-' trace added to {row},{col}")
+                    found = true
+                // below-right
+                if below && right:
+                    set_value(buffer, rows, cols, row, col, 'F')
+                    println("'F' trace added to {row},{col}")
+                    found = true
+                // below-left
+                if below && left:
+                    set_value(buffer, rows, cols, row, col, '7')
+                    println("'7' trace added to {row},{col}")
+                    found = true
+                // above-right
+                if above && right:
+                    set_value(buffer, rows, cols, row, col, 'L')
+                    println("'L' trace added to {row},{col}")
+                    found = true
+                // above-left
+                if above && left:
+                    set_value(buffer, rows, cols, row, col, 'J')
+                    println("'J' trace added to {row},{col}")
+                    found = true
+                
+                if found:
+                    anything_deduced = true
+                    continue
+
+print_pcb(buffer)
+
+bool is_marked(u64 row, u64 col, list[u64] nb_row, list[u64] nb_col):
+    for u64 index = 0; index < nb_row.size(); index++:
+        if nb_row.get(index) == row && nb_col.get(index) == col:
+            return true
+    return false
+
+void get_neighbors(array[char] buffer, u64 rows, u64 cols, u64 row, u64 col, list[u64] nb_row, list[u64] nb_col):
+    // check above
+    if get_value(buffer, rows, cols, row - 1, col) == '.':
+        if !is_marked(row - 1, col, nb_row, nb_col):
+            // add it and recurse
+            nb_row.add(row - 1)
+            nb_col.add(col)
+            get_neighbors(buffer, rows, cols, row - 1, col, nb_row, nb_col)
+    // check below
+    if get_value(buffer, rows, cols, row + 1, col) == '.':
+        if !is_marked(row + 1, col, nb_row, nb_col):
+            // add it and recurse
+            nb_row.add(row + 1)
+            nb_col.add(col)
+            get_neighbors(buffer, rows, cols, row + 1, col, nb_row, nb_col)
+    // check left
+    if get_value(buffer, rows, cols, row, col - 1) == '.':
+        if !is_marked(row, col - 1, nb_row, nb_col):
+            // add it and recurse
+            nb_row.add(row)
+            nb_col.add(col - 1)
+            get_neighbors(buffer, rows, cols, row, col - 1, nb_row, nb_col)
+    // check right
+    if get_value(buffer, rows, cols, row, col + 1) == '.':
+        if !is_marked(row, col + 1, nb_row, nb_col):
+            // add it and recurse
+            nb_row.add(row)
+            nb_col.add(col + 1)
+            get_neighbors(buffer, rows, cols, row, col + 1, nb_row, nb_col)
+
+enum direction:
+    UP
+    DOWN
+    LEFT
+    RIGHT
+
+bool is_loop(array[char] buffer, u64 rows, u64 cols, u64 row, u64 col, direction dir):
+    array[bool] hit = array(rows * cols)
+    u64 hits = 0
+    // hit all obstructions
+    for u64 row = 0; row < rows; row++:
+        for u64 col = 0; col < cols; col++:
+            if get_value(buffer, rows, cols, row, col) == '#':
+                hit.set(row * cols + col, true)
+                hits++
+
+    char value
+    while hits < hit.size():
+        // when already hit, it's a non-full loop
+        if hit.get(row * cols + col):
+            return false
+
+        // process the hit
+        hit.set(row * cols + col, true)
+        hits++
+
+        // set the next direction, and next row/col
+        value = get_value(buffer, rows, cols, row, col)
+        if value == '|':
+            if dir == direction.DOWN:
+                row++
+            else:
+                row--
+        if value == '-':
+            if dir == direction.RIGHT:
+                col++
+            else:
+                col--
+        if value == 'F':
+            if dir == direction.UP:
+                dir = direction.RIGHT
+                col++
+            else:
+                dir = direction.DOWN
+                row++
+        if value == '7':
+            if dir == direction.UP:
+                dir = direction.LEFT
+                col--
+            else:
+                dir = direction.DOWN
+                row++
+        if value == 'L':
+            if dir == direction.DOWN:
+                dir = direction.RIGHT
+                col++
+            else:
+                dir = direction.UP
+                row--
+        if value == 'J':
+            if dir == direction.DOWN:
+                dir = direction.LEFT
+                col--
+            else:
+                dir = direction.UP
+                row--
+        if value == '#':
+            return false
+        if value == '.':
+            return true
+
+    return true
+
+bool fill_neighbor(array[char] buffer, u64 rows, u64 cols, array[u64] nb_row, array[u64] nb_col, u64 index, list[char] results_list):
+    if index == nb_row.size():
+        // check that all newly added traces don't circle
+        for u64 i = 0; i < nb_row.size(); i++:
+            char value = get_value(buffer, rows, cols, nb_row.get(i), nb_col.get(i))
+            if value == '|':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.UP):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.DOWN):
+                    return false
+            if value == '-':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.LEFT):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.RIGHT):
+                    return false
+            if value == 'F':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.RIGHT):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.DOWN):
+                    return false
+            if value == '7':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.LEFT):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.DOWN):
+                    return false
+            if value == 'L':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.UP):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.RIGHT):
+                    return false
+            if value == 'J':
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.UP):
+                    return false
+                if !is_loop(buffer, rows, cols, nb_row.get(i), nb_col.get(i), direction.LEFT):
+                    return false
+
+        // store the determined positions in the result list
+        for u64 index = 0; index < nb_row.size(); index++:
+            results_list.add(get_value(buffer, rows, cols, nb_row.get(index), nb_col.get(index)))
+        return true
+
+    u64 row = nb_row.get(index)
+    u64 col = nb_col.get(index)
+
+    // check what pieces are all possible
+    char above_value = get_value(buffer, rows, cols, row - 1, col)
+    bool above = above_value == '.' || above_value == '|' || above_value == 'F' || above_value == '7'
+    bool above_must = above_value == '|' || above_value == 'F' || above_value == '7'
+    char below_value = get_value(buffer, rows, cols, row + 1, col)
+    bool below = below_value == '.' || below_value == '|' || below_value == 'L' || below_value == 'J'
+    bool below_must = below_value == '|' || below_value == 'L' || below_value == 'J'
+    char left_value = get_value(buffer, rows, cols, row, col - 1)
+    bool left = left_value == '.' || left_value == '-' || left_value == 'F' || left_value == 'L'
+    bool left_must = left_value == '-' || left_value == 'F' || left_value == 'L'
+    char right_value = get_value(buffer, rows, cols, row, col + 1)
+    bool right = right_value == '.' || right_value == '-' || right_value == '7' || right_value == 'J'
+    bool right_must = right_value == '-' || right_value == '7' || right_value == 'J'
+
+    // try all 6 pieces, and recurse
+    if above && below && !left_must && !right_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, '|')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+    if left && right && !above_must && !below_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, '-')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+    if below && right && !above_must && !left_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, 'F')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+    if below && left && !above_must && !right_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, '7')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+    if above && right && !below_must && !left_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, 'L')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+    if above && left && !below_must && !right_must:
+        // set the value to the calculated piece and recurse
+        set_value(buffer, rows, cols, row, col, 'J')
+        fill_neighbor(buffer, rows, cols, nb_row, nb_col, index + 1, results_list)
+        // revert back to the empty position
+        set_value(buffer, rows, cols, row, col, '.')
+        // early return from recursion when multiple solutions found
+        if results_list.size() > nb_row.size():
+            return false
+
+// find total number of open spaces
+u64 open_spaces = 0
+for u64 row = 0; row < rows; row++:
+    for u64 col = 0; col < cols; col++:
+        if get_value(buffer, rows, cols, row, col) == '.':
+            open_spaces++
+
+println("total open spaces: {open_spaces}")
+
+// find any open spaces to (flood) fill with circuit pieces
+u64 spaces_found = 0
+while spaces_found < open_spaces:
+    for u64 nb_size = 1; nb_size < buffer.size(); nb_size++:
+        println("processing neighbors up to size: {nb_size}")
+        for u64 row = 0; row < rows; row++:
+            for u64 col = 0; col < cols; col++:
+                char value = get_value(buffer, rows, cols, row, col)
+                if value == '.':
+                    list[u64] nb_row_list
+                    list[u64] nb_col_list
+                    nb_row_list.add(row)
+                    nb_col_list.add(col)
+                    get_neighbors(buffer, rows, cols, row, col, nb_row_list, nb_col_list)
+                    // convert to array for speedup
+                    array[u64] nb_row = array(nb_row_list.size())
+                    array[u64] nb_col = array(nb_col_list.size())
+                    for u64 index = 0; index < nb_row.size(); index++:
+                        nb_row.set(index, nb_row_list.get(index))
+                        nb_col.set(index, nb_col_list.get(index))
+                    if nb_row.size() <= nb_size:
+                        // store the result as: [sol1.1, sol1.2, sol1.3, sol1.4, sol2.1, sol2.2, sol2.3, sol2.4]
+                        // in case of 4 neighbors and 2 solutions
+                        list[char] results_list
+                        // loop through all neighbors, and fill with any piece
+                        fill_neighbor(buffer, rows, cols, nb_row, nb_col, 0, results_list)
+                        if results_list.size() == nb_row.size():
+                            spaces_found += results_list.size()
+                            println("processing: [ {spaces_found} / {open_spaces}]")
+                            for u64 index = 0; index < results_list.size(); index++:
+                                set_value(buffer, rows, cols, nb_row.get(index), nb_col.get(index), results_list.get(index))
+                            // when all are found, we can break from all loops
+                            if spaces_found == open_spaces:
+                                breakall
+
+// count the cost
+u64 cost = 0
+for u64 col = 0; col < cols; col++:
+    for u64 row = 0; row < rows; row++:
+        char value = get_value(buffer, rows, cols, row, col)
+        u64 factor = 1 + row + col * 1000
+        if value == '|':
+            cost += 2 * factor
+        if value == '-':
+            cost += 3 * factor
+        if value == 'F':
+            cost += 5 * factor
+        if value == '7':
+            cost += 7 * factor
+        if value == 'L':
+            cost += 11 * factor
+        if value == 'J':
+            cost += 13 * factor
+
+print_pcb(buffer)
+
+println("[solution] the time in microseconds for the fully repaired mainboard is: {cost}")
