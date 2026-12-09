@@ -1,0 +1,499 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/07/input_files/input", buffer)
+// read_file("2026/07/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+void parse_label(list[char] buffer, u64 index, list[s64] result):
+    s64 value = 0
+    char c = buffer.get(index)
+    while c >= 'A' && c <= 'Z':
+        value *= 256  // shift the next char in
+        value += (s64)c
+        index++
+        c = buffer.get(index)
+
+    // return the result as value, index
+    result.add(value)
+    result.add((s64)index)
+
+void parse_number(list[char] buffer, u64 index, list[s64] result):
+    char c = buffer.get(index)
+    bool negative = false
+
+    // first check if the value should be negative, and parse +/-
+    if c == '+':
+        negative = false
+        index++
+    else if c == '-':
+        negative = true
+        index++
+    else:
+        negative = false
+
+    s64 value = 0
+    c = buffer.get(index)
+    while c >= '0' && c <= '9':
+        value *= 10
+        value += (s64)(c - '0')
+        index++
+        c = buffer.get(index)
+
+    // return the result as value, index
+    if negative:
+        result.add(-value)
+    else:
+        result.add(value)
+    result.add((s64)index)
+
+u64 get_label_size(s64 label):
+    list[char] chars
+    while label > 0:
+        s64 single_char = label - (label / 256) * 256
+        chars.add((char)single_char)
+        label /= 256
+    return chars.size()
+
+void print_label(s64 label):
+    list[char] chars
+    while label > 0:
+        s64 single_char = label - (label / 256) * 256
+        chars.add((char)single_char)
+        label /= 256
+    for s64 index = (s64)(chars.size() - 1); index >= 0; index--:
+        print(chars.get((u64)index))
+
+bool label_exists(list[s64] labels, s64 label):
+    for u64 index = 0; index < labels.size(); index++:
+        if label == labels.get(index):
+            return true
+    return false
+
+u64 get_label_index(list[s64] labels, s64 label):
+    for u64 index = 0; index < labels.size(); index++:
+        if label == labels.get(index):
+            return index
+    panic("label not found")
+
+void add_label(list[s64] labels, list[u64] counts, s64 label):
+    for u64 index = 0; index < labels.size(); index++:
+        if labels.get(index) == label:
+            counts.set(index, counts.get(index) + 1)
+            return
+    counts.add(1)
+    labels.add(label)
+
+// matrix-related helper functions
+
+// matrix will be in the form:
+// u64 rows, u64 cols
+// for row in rows:
+//     for col in cols:
+//         s64 cell
+// columns are: l1, l2, ... n,  p (where p is the coordinate value)
+// rows are: 0 ... m
+u64 MATRIX_ROWS = 0
+u64 MATRIX_COLS = 1
+u64 MATRIX_DATA = 2
+
+void matrix_print_char(char c):
+    // print the char aligned to 7 chars wide
+    print("       {c}")
+
+void matrix_print_cell(s64 value):
+    // simple function to print values aligned to 7 chars wide
+    if value <= -100000 || value >= 1000000:
+        print(" {value}")
+    else if value <= -10000 || value >= 100000:
+        print("  {value}")
+    else if value <= -1000 || value >= 10000:
+        print("   {value}")
+    else if value <= -100 || value >= 1000:
+        print("    {value}")
+    else if value <= -10 || value >= 100:
+        print("     {value}")
+    else if value <= -1 || value >= 10:
+        print("      {value}")
+    else:
+        print("       {value}")
+
+s64 matrix_get(array[s64] matrix, u64 row, u64 col):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    return matrix.get(2 + row * cols + col)  // MATRIX_DATA
+
+void matrix_set(array[s64] matrix, u64 row, u64 col, s64 value):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    matrix.set(2 + row * cols + col, value)  // MATRIX_DATA
+
+void matrix_print(array[s64] matrix, list[s64] labels):
+    // print the top row with the l1 ... n, p
+    // start with an empty space for the row index
+    matrix_print_char(' ')
+    for u64 col = 0; col < (u64)matrix.get(1) - 1; col++:  // MATRIX_COLS - 1
+        // print the col label
+        u64 label_size = get_label_size(labels.get(col))
+        for u64 i = 0; i <= 7 - label_size; i++:
+            print(" ")
+        print_label(labels.get(col))
+    // end with the p col
+    matrix_print_char('p')
+    println("")
+
+    // print the rows with data
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    for u64 row = 0; row < rows; row++:
+        // start with the row index
+        matrix_print_cell((s64)row)
+        // print the row values
+        for u64 col = 0; col < (u64)matrix.get(1); col++:  // MATRIX_COLS
+            matrix_print_cell(matrix_get(matrix, row, col))
+        println("")
+
+void matrix_create(array[s64] matrix, u64 rows, u64 cols):
+    // create matrix filled with zeros
+    println("creating matrix with {rows=} and {cols=}")
+    matrix.set(0, (s64)rows)  // at MATRIX_ROWS
+    matrix.set(1, (s64)cols)  // at MATRIX_COLS
+
+void matrix_make_ref(array[s64] matrix):
+    println("making matrix into REF form")
+    u64 next_row_to_sort = 0
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    // sort the matrix based on first non-zero value in the row
+    for u64 col = 0; col < cols; col++:
+        for u64 row = next_row_to_sort; row < rows; row++:
+            // check if this row in this col has a non-zero cell value
+            s64 value = matrix_get(matrix, row, col)
+            if value != 0:
+                // this row is correct, if it is the next row to be sorted, it's in the correct place
+                if row == next_row_to_sort:
+                    // nothing to be done here, this row is already sorted
+                    // increment the next_row_to_sort
+                    next_row_to_sort++
+                else:
+                    // this row should be in front, swap with next_row_to_sort
+                    // swap this row with next_row_to_sort
+                    // println("moving matrix row {row} to {next_row_to_sort}")
+                    for u64 c = 0; c < cols; c++:
+                        s64 cell = matrix_get(matrix, row, c)
+                        matrix_set(matrix, row, c, matrix_get(matrix, next_row_to_sort, c))
+                        matrix_set(matrix, next_row_to_sort, c, cell)
+                    // increment the next_row_to_sort
+                    next_row_to_sort++
+        if next_row_to_sort == rows:
+            // we're fully sorted, return
+            break
+
+s64 gcd(s64 a, s64 b):
+    if a < 0:
+        a = -a
+    if b < 0:
+        b = -b
+    while b != 0:
+        s64 remainder = a - (a / b) * b
+        a = b
+        b = remainder
+    return a
+
+void matrix_divide_gcd(array[s64] matrix, u64 row):
+    // divide the whole row by the gcd of all its cells
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    s64 divisor = 0
+    for u64 col = 0; col < cols; col++:
+        divisor = gcd(divisor, matrix_get(matrix, row, col))
+    if divisor > 1:
+        for u64 col = 0; col < cols; col++:
+            matrix_set(matrix, row, col, matrix_get(matrix, row, col) / divisor)
+
+void matrix_row_subtract(array[s64] matrix, u64 target_row, u64 row_to_subtract, s64 value, s64 pivot_value):
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for u64 col = 0; col < cols; col++:
+        // get the value from the target row and row to subtract
+        s64 target_value = matrix_get(matrix, target_row, col)
+        s64 subtract_value = matrix_get(matrix, row_to_subtract, col)
+        // write the value back to the target row
+        matrix_set(matrix, target_row, col, target_value * pivot_value - subtract_value * value)
+    // keep the coefficients small, otherwise they grow exponentially and overflow s64
+    matrix_divide_gcd(matrix, target_row)
+
+bool matrix_gaussian_elimination(array[s64] matrix):
+    println("performing gaussian elimination")
+    bool subtraction_performed = false
+    u64 start_row = 0
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for u64 col = 0; col < cols; col++:
+        u64 until_row_processed = start_row
+
+        // if this col has a non-zero pivot, reduce all rows below
+        s64 pivot_value = matrix_get(matrix, start_row, col)
+        if pivot_value != 0:
+            for u64 row = start_row + 1; row < rows; row++:
+                until_row_processed = row
+                s64 value = matrix_get(matrix, row, col)
+                if value == 0:
+                    // no more rows to subtract, continue with the next col at this row
+                    start_row = row
+                    row = rows  // terminate the for loop
+                else:
+                    // row is non-zero, perform the subtraction
+                    matrix_row_subtract(matrix, row, start_row, value, pivot_value)
+                    // make sure to not overflow ints, divide the row by the gcd
+                    matrix_divide_gcd(matrix, row)
+                    subtraction_performed = true
+            if subtraction_performed:
+                return true
+
+        // if until_row_processed is at the last row, return, as we're finished
+        if until_row_processed == rows-1:
+            return subtraction_performed
+
+    return subtraction_performed
+
+void matrix_back_substitute(array[s64] matrix):
+    // iterate through the matrix in reverse row order
+    u64 rows = (u64)matrix.get(0)  // MATRIX_ROWS
+    u64 cols = (u64)matrix.get(1)  // MATRIX_COLS
+    for s64 row_s = (s64)(rows-1); row_s >= 0; row_s--:
+        // use unsigned row value, but signed because of above for loop
+        u64 row = (u64)row_s
+        // find the pivot: the first non-zero col (without col p)
+        for u64 col = 0; col < cols-1; col++:
+            s64 pivot_value = matrix_get(matrix, row, col)
+            if pivot_value != 0:
+                // eliminate the pivot col from all rows above, using the whole row
+                for s64 row_above_s = (s64)(row - 1); row_above_s >= 0; row_above_s--:
+                    u64 row_above = (u64)row_above_s
+                    s64 value = matrix_get(matrix, row_above, col)
+                    if value != 0:
+                        matrix_row_subtract(matrix, row_above, row, value, pivot_value)
+                // only the first non-zero col is the pivot
+                col = cols  // terminate the for loop
+
+// initial pass to get a list of labels
+list[s64] all_labels
+list[u64] counts
+u64 rows = 0
+u64 index = 0
+while index < buffer.size():
+    list[s64] result  // result list for this line
+    char c = buffer.get(index)
+    
+    // count the number of rows in the input
+    if c == '\n':
+        rows++
+
+    // skip all non-label text
+    if c < 'A' || c > 'Z':
+        index++
+        continue
+
+    // parse the label
+    parse_label(buffer, index, result)
+    add_label(all_labels, counts, result.get(0))
+    index = (u64)(result.get(1))
+
+// ignore all labels that are only used once
+// while keeping X and SHOVEL
+s64 label_x = (s64)'X'
+s64 label_shovel = (s64)'S'
+label_shovel *= 256
+label_shovel += (s64)'H'
+label_shovel *= 256
+label_shovel += (s64)'O'
+label_shovel *= 256
+label_shovel += (s64)'V'
+label_shovel *= 256
+label_shovel += (s64)'E'
+label_shovel *= 256
+label_shovel += (s64)'L'
+for u64 index = 0; index < counts.size(); index++:
+    s64 label = all_labels.get(index)
+    if label == label_x || label == label_shovel:
+        continue
+    if counts.get(index) > 1:
+        continue
+    // remove label from all_labels AND counts
+    all_labels.del(index)
+    counts.del(index)
+    print_label(label)
+    println(" appears 1 times -> deleting")
+    // decrement index, to not skip a value
+    index--
+
+u64 coordinate_col = all_labels.size()
+u64 cols = coordinate_col + 1
+
+for u64 index = 0; index < all_labels.size(); index++:
+    print_label(all_labels.get(index))
+    println("")
+
+// store the data in a matrix for the x and y values
+array[s64] matrix_x = array(rows * cols + 2)
+array[s64] matrix_y = array(rows * cols + 2)
+matrix_create(matrix_x, rows, cols)
+matrix_create(matrix_y, rows, cols)
+
+println("start populating the matrices")
+// main parse loop
+index = 0
+u64 row = 0
+while index < buffer.size():
+    list[s64] result  // result list for this line
+
+    // start with the label
+    parse_label(buffer, index, result)
+    print_label(result.get(0))
+    s64 label = result.get(0)
+
+    // add the label and ' is ' new_index
+    index = (u64)(result.get(1) + 4)
+
+    // test between the types
+    char c = buffer.get(index)
+    s64 value
+    s64 new_index
+    if c == 'a':
+        // fixed position, skip the prose
+        index += 3  // 'at '
+        // then px
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 px = value
+        index = (u64)new_index
+        index++
+        // then py
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 py = value
+        index = (u64)new_index
+        index++
+        // continue if labels should be ignored
+        if !label_exists(all_labels, label):
+            continue
+        // store the label and coordinates in the matrix
+        // set the label col to '1', and the coordinate to the fetched value
+        matrix_set(matrix_x, row, get_label_index(all_labels, label), 1)
+        matrix_set(matrix_x, row, coordinate_col, px)
+        matrix_set(matrix_y, row, get_label_index(all_labels, label), 1)
+        matrix_set(matrix_y, row, coordinate_col, py)
+        println(" is at {px},{py}")
+    else if c == 'b':
+        // between, skip the prose
+        index += 8  // 'between '
+        // then from1
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 between_1 = value
+        index = (u64)new_index
+        index += 5  // ' and '
+        // then from2
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 between_2 = value
+        index = (u64)new_index
+        index++
+        // continue if labels should be ignored
+        if !label_exists(all_labels, label) || !label_exists(all_labels, between_1) || !label_exists(all_labels, between_2):
+            continue
+        // store the label and between labels in the matrix
+        // set the label col to '2', between values to '-1' (and coordinate is already 0)
+        // so between_1 + between_2 + label = 0 -> between_1 + between_2 = label
+        matrix_set(matrix_x, row, get_label_index(all_labels, label), 2)
+        matrix_set(matrix_x, row, get_label_index(all_labels, between_1), -1)
+        matrix_set(matrix_x, row, get_label_index(all_labels, between_2), -1)
+        matrix_set(matrix_y, row, get_label_index(all_labels, label), 2)
+        matrix_set(matrix_y, row, get_label_index(all_labels, between_1), -1)
+        matrix_set(matrix_y, row, get_label_index(all_labels, between_2), -1)
+        print(" is between ")
+        print_label(between_1)
+        print(" and ")
+        print_label(between_2)
+        println("")
+    else if c == '+' || c == '-':
+        // from, parse offset_x
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 offset_x = value
+        index = (u64)new_index
+        index++
+        // then offset_y
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 offset_y = value
+        index = (u64)new_index
+        index += 6  // ' from '
+        // then label
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        s64 offset_from = value
+        index = (u64)new_index
+        index++
+        // continue if labels should be ignored
+        if !label_exists(all_labels, label) || !label_exists(all_labels, offset_from):
+            continue
+        // store the label, offset-label and offset coordinates in the matrix
+        // set label to '1', offset-label to '-1' and the coordinate to the offset
+        matrix_set(matrix_x, row, get_label_index(all_labels, label), 1)
+        matrix_set(matrix_x, row, get_label_index(all_labels, offset_from), -1)
+        matrix_set(matrix_x, row, coordinate_col, offset_x)
+        matrix_set(matrix_y, row, get_label_index(all_labels, label), 1)
+        matrix_set(matrix_y, row, get_label_index(all_labels, offset_from), -1)
+        matrix_set(matrix_y, row, coordinate_col, offset_y)
+        print(" {offset_x},{offset_y} from ")
+        print_label(offset_from)
+        println("")
+    else:
+        panic("not supported char {c}")
+
+    row++
+
+// matrix_print(matrix_x, all_labels)
+println("")
+// matrix_print(matrix_y, all_labels)
+println("")
+
+s64 calculate_matrix(array[s64] matrix, list[s64] all_labels, s64 requested_label, u64 rows, u64 cols):
+    // continuously perform gaussian elimination until it no longer changes the matrix
+    bool performed = true
+    while performed:
+        // make the matrix in Row Echelon Form
+        matrix_make_ref(matrix)
+        // matrix_print(matrix, all_labels)
+
+        // perform gaussian elimination
+        performed = matrix_gaussian_elimination(matrix)
+        println("{performed=}")
+        // matrix_print(matrix, all_labels)
+
+    println("substitute back")
+    matrix_back_substitute(matrix)
+    // matrix_print(matrix, all_labels)
+
+    // parse the requested value
+    u64 requested_index = get_label_index(all_labels, requested_label)
+    s64 requested_p = 0
+    for s64 row_s = (s64)(rows-1); row_s >= 0; row_s--:
+        u64 row = (u64)row_s
+        s64 value = matrix_get(matrix, row, requested_index)
+        if value != 0:
+            requested_p = matrix_get(matrix, row, cols - 1) / value
+            return requested_p
+s64 px = calculate_matrix(matrix_x, all_labels, label_x, rows, cols)
+s64 py = calculate_matrix(matrix_y, all_labels, label_x, rows, cols)
+
+println("[solution] the giant X is found at coordinates: {px},{py}")

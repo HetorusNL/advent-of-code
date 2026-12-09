@@ -1,0 +1,297 @@
+module main
+
+// read the input file into the buffer
+list[char] buffer
+read_file("2026/07/input_files/input", buffer)
+// read_file("2026/07/input_files/test1", buffer)
+
+// print the content to console
+println("stuff in the input file (size: {buffer.size()})")
+for u64 index = 0; index < buffer.size(); index++:
+    print(buffer.get(index))
+
+void parse_label(list[char] buffer, u64 index, list[s64] result):
+    s64 value = 0
+    char c = buffer.get(index)
+    while c >= 'A' && c <= 'Z':
+        value *= 256  // shift the next char in
+        value += (s64)c
+        index++
+        c = buffer.get(index)
+
+    // return the result as value, index
+    result.add(value)
+    result.add((s64)index)
+
+void parse_number(list[char] buffer, u64 index, list[s64] result):
+    char c = buffer.get(index)
+    bool negative = false
+
+    // first check if the value should be negative, and parse +/-
+    if c == '+':
+        negative = false
+        index++
+    else if c == '-':
+        negative = true
+        index++
+    else:
+        negative = false
+
+    s64 value = 0
+    c = buffer.get(index)
+    while c >= '0' && c <= '9':
+        value *= 10
+        value += (s64)(c - '0')
+        index++
+        c = buffer.get(index)
+
+    // return the result as value, index
+    if negative:
+        result.add(-value)
+    else:
+        result.add(value)
+    result.add((s64)index)
+
+void print_label(s64 label):
+    list[char] chars
+    while label > 0:
+        s64 single_char = label - (label / 256) * 256
+        chars.add((char)single_char)
+        label /= 256
+    for s64 index = (s64)(chars.size() - 1); index >= 0; index--:
+        print(chars.get((u64)index))
+
+u64 get_label_index(list[s64] labels, s64 label):
+    for u64 index = 0; index < labels.size(); index++:
+        if label == labels.get(index):
+            return index
+    // if it doesn't exist, return -1
+    return (u64)(-1)
+
+// data is stored as:
+list[s64] labels
+enum label_type:
+    FIXED
+    FROM
+    BETWEEN
+list[label_type] types
+// actual location of the label
+list[u1] solved
+list[s64] px
+list[s64] py
+// in case of from, the information
+list[s64] offset_x
+list[s64] offset_y
+list[s64] offset_from
+// in case of between, the information
+list[s64] between_1
+list[s64] between_2
+println("start parsing the data")
+// main parse loop
+u64 index = 0
+while index < buffer.size():
+    list[s64] result  // result list for this line
+
+    // start with the label
+    parse_label(buffer, index, result)
+    print_label(result.get(0))
+    labels.add(result.get(0))
+
+    // add the label and ' is ' new_index
+    index = (u64)(result.get(1) + 4)
+
+    // test between the types
+    char c = buffer.get(index)
+    s64 value
+    s64 new_index
+    if c == 'a':
+        // fixed position, skip the prose
+        index += 3  // 'at '
+        // then px
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        px.add(value)
+        index = (u64)new_index
+        index++
+        // then py
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        py.add(value)
+        index = (u64)new_index
+        index++
+        // store the rest of the lists
+        types.add(label_type.FIXED)
+        solved.add(true)
+        offset_x.add(0)
+        offset_y.add(0)
+        offset_from.add(0)
+        between_1.add(0)
+        between_2.add(0)
+        println(" is at {px.get(px.size()-1)},{py.get(py.size()-1)}")
+    else if c == 'b':
+        // between, skip the prose
+        index += 8  // 'between '
+        // then from1
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        between_1.add(value)
+        index = (u64)new_index
+        index += 5  // ' and '
+        // then from2
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        between_2.add(value)
+        index = (u64)new_index
+        index++
+        // store the rest of the lists
+        types.add(label_type.BETWEEN)
+        solved.add(false)
+        px.add(0)
+        py.add(0)
+        offset_x.add(0)
+        offset_y.add(0)
+        offset_from.add(0)
+        print(" is between ")
+        print_label(between_1.get(between_1.size()-1))
+        print(" and ")
+        print_label(between_2.get(between_2.size()-1))
+        println("")
+    else if c == '+' || c == '-':
+        // from, parse offset_x
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        offset_x.add(value)
+        index = (u64)new_index
+        index++
+        // then offset_y
+        parse_number(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        offset_y.add(value)
+        index = (u64)new_index
+        index += 6  // ' from '
+        // then label
+        parse_label(buffer, index, result)
+        value = result.get(result.size() - 2)
+        new_index = result.get(result.size() - 1)
+        offset_from.add(value)
+        index = (u64)new_index
+        index++
+        // store the rest of the lists
+        types.add(label_type.FROM)
+        solved.add(false)
+        px.add(0)
+        py.add(0)
+        between_1.add(0)
+        between_2.add(0)
+        print(" {offset_x.get(offset_x.size()-1)},{offset_y.get(offset_y.size()-1)} from ")
+        print_label(offset_from.get(offset_from.size()-1))
+        println("")
+    else:
+        panic("not supported char {c}")
+
+// prepare the shovel label
+s64 shovel_label = 0
+shovel_label += (s64)'S'
+shovel_label *= 256
+shovel_label += (s64)'H'
+shovel_label *= 256
+shovel_label += (s64)'O'
+shovel_label *= 256
+shovel_label += (s64)'V'
+shovel_label *= 256
+shovel_label += (s64)'E'
+shovel_label *= 256
+shovel_label += (s64)'L'
+// get the shovel index
+u64 shovel_index = get_label_index(labels, shovel_label)
+if shovel_index == (u64)(-1):
+    panic("SHOVEL not found")
+
+// println(labels.size())
+// println(types.size())
+// println(solved.size())
+// println(px.size())
+// println(py.size())
+// println(offset_x.size())
+// println(offset_y.size())
+// println(offset_from.size())
+// println(between_1.size())
+// println(between_2.size())
+
+// run the solver
+while !solved.get(shovel_index):
+    for u64 index = 0; index < labels.size(); index++:
+        // skip solved labels
+        if solved.get(index):
+            continue
+
+        // check the type
+        label_type type = types.get(index)
+        if type == label_type.FROM:
+            // get the index of the offset_from
+            s64 label = offset_from.get(index)
+            u64 index_offset_from = get_label_index(labels, label)
+            if index_offset_from == (u64)(-1):
+                continue  // unsolvable
+
+            // if the offset_from label is not solved (yet), skip
+            if !solved.get(index_offset_from):
+                continue
+
+            // otherwise calculate the offset and solve the label
+            s64 x = px.get(index_offset_from) + offset_x.get(index)
+            s64 y = py.get(index_offset_from) + offset_y.get(index)
+            px.set(index, x)
+            py.set(index, y)
+            solved.set(index, true)
+            print("solved ")
+            print_label(labels.get(index))
+            println(" to be at {x},{y}")
+
+        else if type == label_type.BETWEEN:
+            s64 label
+
+            // get the index of between_1
+            label = between_1.get(index)
+            u64 index_between_1 = get_label_index(labels, label)
+            if index_between_1 == (u64)(-1):
+                continue  // unsolvable
+
+            // get the index of between_2
+            label = between_2.get(index)
+            u64 index_between_2 = get_label_index(labels, label)
+            if index_between_2 == (u64)(-1):
+                continue  // unsolvable
+
+            // if one of the betweens is not solved (yet), skip
+            if !solved.get(index_between_1) || !solved.get(index_between_2):
+                continue
+
+            // otherwise calculate the between and solve the label
+            // solve px
+            if px.get(index_between_1) < px.get(index_between_2):
+                s64 x = px.get(index_between_1) + (px.get(index_between_2) - px.get(index_between_1)) / 2
+                px.set(index, x)
+            else:
+                s64 x = px.get(index_between_2) + (px.get(index_between_1) - px.get(index_between_2)) / 2
+                px.set(index, x)
+            // solve py
+            if py.get(index_between_1) < py.get(index_between_2):
+                s64 y = py.get(index_between_1) + (py.get(index_between_2) - py.get(index_between_1)) / 2
+                py.set(index, y)
+            else:
+                s64 y = py.get(index_between_2) + (py.get(index_between_1) - py.get(index_between_2)) / 2
+                py.set(index, y)
+            // make solved
+            solved.set(index, true)
+            print("solved ")
+            print_label(labels.get(index))
+            println(" to be at {px.get(index)},{py.get(index)}")
+
+println("[solution] the SHOVEL is found at coordinates: {px.get(shovel_index)},{py.get(shovel_index)}")
